@@ -406,7 +406,7 @@
   .first-btn.me{background:linear-gradient(180deg,#4a5f8f,#2e4468);box-shadow:0 6px 0 #1b2a44}
   .first-btn.cpu{background:linear-gradient(180deg,#6fa8d8,#3d74ab);box-shadow:0 6px 0 #274e73}
   /* 캐릭터 고르기: 세 명 중 고른 한 명이 나,
-     남은 두 명 중 한 명이 게임 시작할 때마다 랜덤으로 컴퓨터가 된다 */
+     남은 두 명 중 한 명이 랜덤으로 컴퓨터가 되어 메인에서 다시 고르기 전까지 고정된다 */
   .char-row{gap:8px}
   .char-row .first-btn{min-height:176px;font-size:14.5px;padding:34px 3px 10px}
   .char-row .first-btn .char-wrap{width:76px;height:114px}
@@ -734,7 +734,7 @@
 <div class="overlay" id="charOverlay" role="dialog" aria-modal="true" aria-labelledby="charTitle">
   <div class="modal">
     <h2 id="charTitle">내 캐릭터 고르기</h2>
-    <p>세 명 중 한 명을 골라요.<br>고른 캐릭터가 <b>나</b>가 되고, 남은 두 명 중 한 명이<br><b>랜덤으로 컴퓨터 상대</b>가 돼요.</p>
+    <p>세 명 중 한 명을 골라요.<br>고른 캐릭터가 <b>나</b>가 되고, 남은 두 명 중 한 명이<br><b>랜덤으로 컴퓨터 상대</b>가 돼요.<br>메인에서 다시 고르기 전까지 둘 다 그대로예요.</p>
     <div class="first-row char-row">
       <button class="first-btn char-pick-btn male" id="pickMale">
         <span class="pick-badge" id="badgeMale"></span>
@@ -802,10 +802,11 @@
   function $(id){return document.getElementById(id);}
 
   /* ===== 저장 ===== */
-  var save={cleared:[],stageScore:{},wins:0,losses:0,sound:true,char:null,char3:false};
+  var save={cleared:[],stageScore:{},wins:0,losses:0,sound:true,char:null,cpuChar:null,char3:false};
   try{var raw=localStorage.getItem(SAVE_KEY);
     if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")save=Object.assign(save,p);}}catch(e){}
   if(["male","female","photo"].indexOf(save.char)<0)save.char=null;
+  if(["male","female","photo"].indexOf(save.cpuChar)<0||save.cpuChar===save.char)save.cpuChar=null;
   if(save.char3!==true)save.char3=false;
   function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
   function totalScore(){var s=0;for(var k in save.stageScore)s+=save.stageScore[k]||0;return s;}
@@ -814,7 +815,7 @@
   /* ===== 캐릭터 세 명: 동그란 안경 남자(남색 한복)·여자(비녀·파란 한복)·
      네모난 갈색 안경 남자(사진 얼굴·초록 한복).
      내가 고른 한 명이 내 캐릭터, 남은 두 명 중 한 명이 랜덤으로 컴퓨터가 된다.
-     선택은 저장되고, 바꾸기는 메인 화면에서만 할 수 있다. ===== */
+     둘 다 저장되어 고정되고, 바꾸기는 메인 화면에서만 할 수 있다. ===== */
   var CHAR_KINDS=["male","female","photo"];
   var CHAR_NAME={male:"동그란 안경 남자",female:"여자",photo:"네모 안경 남자"};
   var CHAR_SRC={
@@ -825,19 +826,23 @@
     Object.keys(CHAR_SRC[kind]).forEach(function(p){var i=new Image();i.src=CHAR_SRC[kind][p];});
   });
   function playerKind(){return CHAR_KINDS.indexOf(save.char)>=0?save.char:"male";}
-  /* 컴퓨터는 내가 고른 캐릭터를 뺀 나머지 두 명 중 아무나 랜덤으로 정한다.
-     게임 시작할 때마다(선공 고르기 창이 열릴 때) 다시 뽑는다. */
-  var cpuChar=null;
+  /* 컴퓨터 캐릭터는 처음 내 캐릭터를 고를 때(또는 메인 화면에서 다시 고를 때만)
+     나머지 두 명 중 랜덤으로 정해 저장한다. 그 뒤로는 스테이지·레벨 이동,
+     재시작, 다음 스테이지, 새로고침에도 바뀌지 않는다. */
+  var cpuChar=save.cpuChar;
   function rollCpuChar(){
     var rest=CHAR_KINDS.filter(function(k){return k!==playerKind();});
     cpuChar=rest[Math.floor(Math.random()*rest.length)];
+    save.cpuChar=cpuChar;persist();
     return cpuChar;
   }
   function cpuKind(){
-    if(!cpuChar||cpuChar===playerKind())rollCpuChar();
+    if(cpuChar&&cpuChar!==playerKind())return cpuChar;
+    if(save.char)return rollCpuChar(); /* 예전 저장에 컴퓨터가 없으면 한 번만 정해 고정 */
+    /* 아직 내 캐릭터를 고르기 전 인트로 표시용 (저장하지 않음) */
+    cpuChar=CHAR_KINDS.filter(function(k){return k!==playerKind();})[0];
     return cpuChar;
   }
-  rollCpuChar();
   function kindOf(who){return who==="cpu"?cpuKind():playerKind();}
   function buildChar(el,who){
     el.classList.add(who==="cpu"?"char-cpu":"char-player");
@@ -1108,18 +1113,19 @@
     .forEach(function(row){
       var kind=row[0],btn=row[1],badge=row[2];
       var mine=save.char===kind;
+      var isCpu=!!save.char&&cpuKind()===kind;
       btn.classList.toggle("selected",mine);
-      badge.className="pick-badge"+(save.char&&!mine?" cpu-badge":"")+(save.char?" show":"");
-      badge.textContent=save.char?(mine?"내 캐릭터":"컴퓨터 후보"):"";
+      badge.className="pick-badge"+(isCpu?" cpu-badge":"")+((mine||isCpu)?" show":"");
+      badge.textContent=mine?"내 캐릭터":(isCpu?"컴퓨터":"");
       btn.setAttribute("aria-label",CHAR_NAME[kind]+" 캐릭터 고르기"+
-        (save.char?(mine?", 지금 내 캐릭터예요":", 컴퓨터 후보예요"):""));
+        (mine?", 지금 내 캐릭터예요":(isCpu?", 지금 컴퓨터 캐릭터예요":"")));
     });
     $("charOverlay").classList.add("open");
   }
   function chooseChar(kind){
     var changed=save.char!==kind;
     save.char=kind;save.char3=true;persist();
-    rollCpuChar(); /* 남은 두 명 중 컴퓨터를 랜덤으로 다시 정한다 */
+    rollCpuChar(); /* 메인에서 다시 고를 때만 남은 두 명 중 컴퓨터를 랜덤으로 다시 정해 저장 */
     refreshChars();
     $("charOverlay").classList.remove("open");
     clickSound();
@@ -1269,7 +1275,7 @@
       return;
     }
     clearTimeout(resetTimer);resetArmed=false;
-    save={cleared:[],stageScore:{},wins:0,losses:0,sound:save.sound,char:save.char,char3:save.char3};
+    save={cleared:[],stageScore:{},wins:0,losses:0,sound:save.sound,char:save.char,cpuChar:save.cpuChar,char3:save.char3};
     persist();renderHome();
     this.textContent="기록 초기화";this.classList.remove("armed");
   });
@@ -1331,13 +1337,10 @@
   $("levelsBackBtn").addEventListener("click",function(){clickSound();goHome();});
   /* 결과 창의 화살표는 전 화면인 스테이지 선택으로 간다 */
   $("resultBack").addEventListener("click",function(){clickSound();goStages(levelIdx);});
-  var cpuBeforeAsk=null;
   function askFirst(l,si,cancelTo){
     pendingLevel=l;pendingStage=si;currentLevel=l;firstCancelTo=cancelTo||"stages";hideResultBanner();
-    /* 새 게임이 시작될 때마다 컴퓨터를 남은 두 명 중 랜덤으로 정한다.
-       선공 창에서 취소해 하던 판으로 돌아가면 원래 컴퓨터로 되돌린다. */
-    cpuBeforeAsk=cpuChar;
-    rollCpuChar();refreshChars();
+    /* 내 캐릭터와 컴퓨터 캐릭터는 메인에서 다시 고르기 전까지 고정.
+       스테이지·레벨 이동이나 재시작으로 다시 뽑지 않는다. */
     $("firstDesc").textContent="레벨 "+(l+1)+" · 스테이지 "+(si+1)+" · 돌 "+stageStones(l,si)+
       "개 · 최대 "+LEVELS[l].maxTake+"개씩";
     $("resultOverlay").classList.remove("open");
@@ -1346,9 +1349,8 @@
   $("firstCancel").addEventListener("click",function(){
     $("firstOverlay").classList.remove("open");
     if(firstCancelTo==="game"&&remaining>0){
-      /* 다시 하기를 취소했으면 하던 판을 이어서: 컴퓨터도 원래대로 되돌리고,
-         컴퓨터 차례였으면 다시 예약 */
-      if(cpuBeforeAsk&&cpuBeforeAsk!==playerKind()){cpuChar=cpuBeforeAsk;refreshChars();}
+      /* 다시 하기를 취소했으면 하던 판을 이어서 하고,
+         컴퓨터 차례였으면 다시 예약한다 (캐릭터는 그대로) */
       document.querySelectorAll(".stone.highlight").forEach(function(el){el.classList.remove("highlight");});
       if(turn==="cpu"&&!busy){setCharAct("cpu","act-think");scheduleCpu();}
     }else goStages(currentLevel);
