@@ -1979,9 +1979,9 @@
       :(playerWon
         ?"컴퓨터 차례에 돌이 1개만 남았어요. 컴퓨터가 패배를 인정했어요!"
         :"내 차례에 돌이 1개만 남았어요. 패배를 인정했어요…"));
-    /* 중앙 큰 글자 + 짧은 승패 효과음 + 이기면 폭죽·색종이 (긴 결과 음악 없음) */
+    /* 중앙 큰 글자 + 이기면 폭죽·색종이. 승패 효과음은 여기서 내지 않고
+       결과 팝업창이 뜨는 순간에 낸다 (아래 setTimeout 참고) */
     showResultBanner(playerWon);
-    if(playerWon)winSound();else loseSound();
     if(playerWon){fireworksShow();confetti();}
 
     var rc=$("resultChar");
@@ -2035,6 +2035,8 @@
        조금 기다린 뒤에야 점수표인 결과 창을 띄운다 */
     setTimeout(function(){
       $("resultOverlay").classList.add("open");
+      /* 강한 승패 효과음은 결과 팝업창이 뜨는 이 순간에 재생한다 */
+      if(playerWon)winSound();else loseSound();
       /* 큰 승리/패배 글자는 위로 올라가 결과 창과 함께 계속 보인다 */
       $("resultBanner").classList.add("settled");
     },playerWon?1900:1600);
