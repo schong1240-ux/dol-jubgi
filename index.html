@@ -427,6 +427,26 @@
   .big-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a3f08}
   .big-btn.secondary{background:linear-gradient(180deg,#fffdf4,#f7e8c4);color:#8a5a20;text-shadow:none;
     box-shadow:0 5px 0 #c9a35e;border-color:#e0c184}
+  /* 게임 종료: 화면 중앙에 크게 뜨는 승리/패배 글자.
+     결과 창이 열리면 위쪽으로 올라가 결과 창과 함께 계속 보인다. */
+  .result-banner{position:fixed;left:50%;top:42%;z-index:35;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.4) rotate(-6deg);opacity:0;visibility:hidden;
+    font-family:"Jua",sans-serif;font-size:clamp(84px,24vw,132px);line-height:1;letter-spacing:6px;
+    white-space:nowrap;
+    transition:top .5s cubic-bezier(.2,1.2,.35,1),font-size .5s cubic-bezier(.2,1.2,.35,1),
+      transform .5s cubic-bezier(.2,1.2,.35,1),opacity .3s,visibility .3s}
+  .result-banner.win{color:#ffc46a;
+    text-shadow:0 4px 0 #8a3f08,0 8px 0 rgba(90,50,10,.55),0 0 34px rgba(242,176,74,.9),0 16px 36px rgba(8,6,18,.75)}
+  .result-banner.lose{color:#b9c6e4;
+    text-shadow:0 4px 0 #24365c,0 8px 0 rgba(20,28,54,.55),0 0 30px rgba(90,120,190,.8),0 16px 36px rgba(8,6,18,.75)}
+  .result-banner.show{opacity:1;visibility:visible;
+    transform:translate(-50%,-50%) scale(1) rotate(-3deg);
+    animation:banner-pop .55s cubic-bezier(.2,1.6,.35,1) both}
+  .result-banner.show.settled{top:max(64px,9dvh);font-size:clamp(52px,15vw,72px);
+    transform:translate(-50%,-50%) scale(1) rotate(-3deg)}
+  @keyframes banner-pop{0%{transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}
+    60%{transform:translate(-50%,-50%) scale(1.14) rotate(2deg)}
+    100%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}}
   .confetti{position:fixed;top:-16px;width:9px;height:15px;z-index:30;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110dvh) rotate(700deg);opacity:.85}}
   #fireworks{position:fixed;inset:0;z-index:25;pointer-events:none}
@@ -521,13 +541,14 @@
 <div class="hanok-bg" aria-hidden="true"></div>
 <div class="hanok-shade" aria-hidden="true"></div>
 <canvas id="fireworks" aria-hidden="true"></canvas>
+<div class="result-banner" id="resultBanner" aria-hidden="true"></div>
 
 <!-- ===== 인트로 (한 번만) ===== -->
 <div id="intro" role="dialog" aria-label="게임 인트로">
   <button class="icon-btn sound-corner" id="soundBtnIntro" aria-label="소리 켜기/끄기"></button>
   <div class="intro-kicker">보름달 아래 한옥 마루 대결</div>
   <div class="game-title intro-title">마지막 돌 줍기</div>
-  <p class="intro-sub">컴퓨터와 번갈아 돌을 주워요.<br><b>마지막 돌을 줍는 사람이 져요!</b></p>
+  <p class="intro-sub">컴퓨터와 번갈아 돌을 주워요.<br><b>내 차례에 마지막 1개가 남으면 져요!</b></p>
   <div class="intro-stage" aria-hidden="true">
     <!-- 9줄 × 9줄 바둑판: 격자줄·화점, 흑돌·백돌은 판 안 교차점 위에만 -->
     <div class="intro-ground">
@@ -567,7 +588,7 @@
     </div>
     <div class="home-title-block">
       <h1 class="game-title">마지막 돌 줍기</h1>
-      <p class="tagline">번갈아 돌을 주워요. <b>마지막 돌을 주우면 져요!</b></p>
+      <p class="tagline">번갈아 돌을 주워요. <b>내 차례에 1개만 남으면 져요!</b></p>
     </div>
 
     <div class="stats">
@@ -963,9 +984,15 @@
   }
   function popSound(i){tone(262+i*44,i*.09,.2,"sine",.24);tone(392+i*66,i*.09,.14,"triangle",.08);}
   function clickSound(){tone(330,0,.1,"sine",.16);}
-  function winSound(){[392,440,494,587,659].forEach(function(f,i){tone(f,i*.13,.4,"sine",.2);tone(f/2,i*.13,.4,"triangle",.07);});}
-  function loseSound(){[330,294,262,196].forEach(function(f,i){tone(f,i*.18,.4,"sine",.17);});}
-
+  /* 짧은 승패 효과음만 넣는다. 긴 결과 음악은 없고 배경음악은 그대로 이어진다.
+     tone()이 소리 토글을 확인하므로 끄면 효과음도 나오지 않는다. */
+  function winSound(){
+    [523,659,784].forEach(function(f,i){tone(f,i*.09,.28,"sine",.2);tone(f/2,i*.09,.28,"triangle",.07);});
+    tone(1047,.27,.42,"sine",.16);
+  }
+  function loseSound(){
+    [330,262,196].forEach(function(f,i){tone(f,i*.16,.34,"sine",.17);tone(f/2,i*.16,.34,"triangle",.06);});
+  }
   var SPEAKER_ON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#5a3c14"/><path d="M16 9q2 3 0 6M18.5 6.5q3.5 5.5 0 11" stroke="#b45f06" stroke-width="2" stroke-linecap="round"/></svg>';
   var SPEAKER_OFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="rgba(90,60,20,.45)"/><path d="M16 9l6 6M22 9l-6 6" stroke="#c2431d" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var soundBtns=[$("soundBtnIntro"),$("soundBtnHome"),$("soundBtnStage"),$("soundBtnGame")];
@@ -1179,6 +1206,16 @@
   var picked={player:0,cpu:0},pendingLevel=0,pendingStage=0,cpuTimer=null,cpuPickTimer=null,firstCancelTo="stages";
   var resultPrimaryAction=null,resultSecondaryAction=null;
 
+  function hideResultBanner(){
+    var b=$("resultBanner");
+    b.classList.remove("show","settled","win","lose");
+    b.textContent="";
+  }
+  function showResultBanner(playerWon){
+    var b=$("resultBanner");
+    b.textContent=playerWon?"승리":"패배";
+    b.className="result-banner show "+(playerWon?"win":"lose");
+  }
   function showScreen(name){
     $("screen-home").classList.toggle("active",name==="home");
     $("screen-stages").classList.toggle("active",name==="stages");
@@ -1186,7 +1223,7 @@
   }
   /* 끝난 판 화면으로 돌아가지 않도록: 메인은 항상 지도 화면으로 */
   function goHome(){
-    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;
+    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;hideResultBanner();
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.remove("open");
     clearCharActs();
@@ -1194,7 +1231,7 @@
   }
   /* 끝난 판 화면으로 돌아가지 않도록: 스테이지 선택은 항상 지도 화면으로 */
   function goStages(l){
-    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;
+    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;hideResultBanner();
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.remove("open");
     clearCharActs();
@@ -1203,7 +1240,7 @@
   /* 메인 화면(인트로)으로 나가기: 어느 화면에서든 홈 버튼으로 바로 간다.
      다시 게임 시작을 누르면 레벨 선택부터 다시 시작한다. */
   function goMain(){
-    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;
+    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;hideResultBanner();
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.remove("open");
     $("charOverlay").classList.remove("open");
@@ -1220,7 +1257,7 @@
   /* 스테이지 선택에서 나가면 레벨 선택으로 간다 */
   $("levelsBackBtn").addEventListener("click",function(){clickSound();goHome();});
   function askFirst(l,si,cancelTo){
-    pendingLevel=l;pendingStage=si;currentLevel=l;firstCancelTo=cancelTo||"stages";
+    pendingLevel=l;pendingStage=si;currentLevel=l;firstCancelTo=cancelTo||"stages";hideResultBanner();
     $("firstDesc").textContent="레벨 "+(l+1)+" · 스테이지 "+(si+1)+" · 돌 "+stageStones(l,si)+
       "개 · 최대 "+LEVELS[l].maxTake+"개씩";
     $("resultOverlay").classList.remove("open");
@@ -1313,7 +1350,7 @@
   }
   function startGame(l,si,first){
     clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);
-    levelIdx=l;stageIdx=si;currentLevel=l;firstPlayer=first;turn=first;busy=false;
+    levelIdx=l;stageIdx=si;currentLevel=l;firstPlayer=first;turn=first;busy=false;hideResultBanner();
     remaining=stageStones(l,si);picked={player:0,cpu:0};
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.remove("open");
@@ -1336,7 +1373,7 @@
     $("fighterCpu").classList.toggle("turn",turn==="cpu"&&remaining>0);
     document.querySelectorAll(".take-btn").forEach(function(b){
       var n=parseInt(b.getAttribute("data-take"),10);
-      b.disabled=busy||turn!=="player"||n>remaining;
+      b.disabled=busy||turn!=="player"||n>=remaining;
     });
     /* 캐릭터가 판 위를 움직이는 동안에는 나가기·다시 하기를 잠근다 */
     $("backBtn").disabled=busy;
@@ -1344,8 +1381,7 @@
     $("settingsBtnGame").disabled=busy;
     $("mainBtnGame").disabled=busy;
     $("lastWarn").textContent=busy?"":(
-      (remaining===1&&turn==="player")?"돌이 1개 남았어요… 마지막 돌을 주워야 해요":
-      (remaining===1&&turn==="cpu")?"컴퓨터에게 마지막 돌이 남았어요!":"");
+      remaining===2?"돌이 2개예요. 1개를 주워 상대에게 마지막 1개를 남기면 이겨요!":"");
   }
   function sparkles(el){
     var ground=$("ground"),gr=ground.getBoundingClientRect(),r=el.getBoundingClientRect();
@@ -1521,8 +1557,10 @@
     var token=++moveToken;
     animateTake(who,targets,n,token).then(function(ok){
       if(!ok||token!==moveToken)return;
+      /* 돌이 마지막 1개만 남으면 다음 차례인 쪽이 굳이 줍지 않고
+         패배를 인정한 것으로 바로 끝난다. 마지막 돌 줍는 모션은 없다. */
+      if(remaining<=1){finish(who==="player"?"cpu":"player");return;}
       busy=false;
-      if(remaining<=0){finish(who);return;}
       turn=who==="player"?"cpu":"player";
       updateHud();
       if(turn==="cpu"){
@@ -1530,8 +1568,7 @@
         setCharAct("cpu","act-think");
         scheduleCpu();
       }else{
-        setMessage(remaining===1?"아차, 돌이 1개만 남았어요!":
-          "내 차례예요! 몇 개 주울까요?<span class='sub'>컴퓨터가 "+n+"개를 주웠어요</span>");
+        setMessage("내 차례예요! 몇 개 주울까요?<span class='sub'>컴퓨터가 "+n+"개를 주웠어요</span>");
       }
     });
   }
@@ -1540,8 +1577,8 @@
   function cpuSmartProb(){return Math.min(0.96,0.04+levelIdx*0.16+stageIdx*0.045);}
   function cpuChoose(){
     var maxTake=LEVELS[levelIdx].maxTake;
-    var max=Math.min(maxTake,remaining);
-    if(remaining===1)return 1;
+    var max=Math.min(maxTake,remaining-1); /* 마지막 1개는 남겨야 한다 */
+    if(remaining<=1)return 0; /* 마지막 1개는 줍지 않고 패배 인정으로 끝난다 */
     var optimal=(remaining-1)%(maxTake+1);
     var smart=Math.random()<cpuSmartProb();
     if(smart&&optimal>=1&&optimal<=max)return optimal;
@@ -1557,7 +1594,7 @@
   function scheduleCpu(){
     clearTimeout(cpuTimer);
     cpuTimer=setTimeout(function(){
-      if(turn!=="cpu"||remaining<=0)return;
+      if(turn!=="cpu"||remaining<=1)return;
       var n=cpuChoose(),targets=pickRandomStones(n);
       targets.forEach(function(el){el.classList.add("highlight");});
       setMessage("컴퓨터가 <b style='color:#ffc46a'>"+n+"개</b>를 주워요!");
@@ -1568,14 +1605,15 @@
     var b=e.target.closest(".take-btn");
     if(!b||b.disabled||busy||turn!=="player")return;
     var n=parseInt(b.getAttribute("data-take"),10);
-    if(n>remaining)return;
+    if(n>=remaining)return; /* 마지막 돌까지 다 줍지는 않는다 */
     setMessage("내가 <b style='color:#ffc46a'>"+n+"개</b>를 주웠어요!");
     doTake("player",n);
   });
 
-  function finish(lastTaker){
-    updateHud();
-    var playerWon=lastTaker==="cpu",gain=0;
+  /* loser: 돌 1개가 남은 차례라 패배를 인정한 쪽 */
+  function finish(loser){
+    busy=true;updateHud();
+    var playerWon=loser==="cpu",gain=0;
     var isLastStage=stageIdx+1>=STAGES_PER_LEVEL;
     var isLastLevel=levelIdx+1>=LEVELS.length;
     var nextLevelWasLocked=isLastStage&&!isLastLevel&&!isLevelUnlocked(levelIdx+1);
@@ -1592,7 +1630,12 @@
     /* 캐릭터 승패 포즈·액션 + 폭죽 */
     setCharAct(playerWon?"player":"cpu","act-win");
     setCharAct(playerWon?"cpu":"player","act-lose");
-    setMessage(playerWon?"컴퓨터가 마지막 돌을 주웠어요. 내 승리!":"마지막 돌을 주웠어요…");
+    setMessage(playerWon
+      ?"컴퓨터 차례에 돌이 1개만 남았어요. 컴퓨터가 패배를 인정했어요!"
+      :"내 차례에 돌이 1개만 남았어요. 패배를 인정했어요…");
+    /* 중앙 큰 글자 + 짧은 승패 효과음 + 이기면 폭죽·색종이 (긴 결과 음악 없음) */
+    showResultBanner(playerWon);
+    if(playerWon)winSound();else loseSound();
     if(playerWon){fireworksShow();confetti();}
 
     var rc=$("resultChar");
@@ -1603,12 +1646,12 @@
     var lv=LEVELS[levelIdx];
     $("resultDesc").innerHTML=playerWon
       ?(isLastStage&&isLastLevel
-        ?"컴퓨터가 마지막 돌을 주웠어요.<br><b>모든 레벨을 다 깼어요. 대단해요!</b>"
+        ?"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.<br><b>모든 레벨을 다 깼어요. 대단해요!</b>"
         :isLastStage
-        ?"컴퓨터가 마지막 돌을 주웠어요.<br>레벨 "+(levelIdx+1)+"을(를) 다 깼어요!"+
+        ?"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.<br>레벨 "+(levelIdx+1)+"을(를) 다 깼어요!"+
           (nextLevelWasLocked?"<br><b>레벨 "+(levelIdx+2)+"이(가) 열렸어요!</b>":"")
-        :"컴퓨터가 마지막 돌을 주웠어요.<br>레벨 "+(levelIdx+1)+" 스테이지 "+(stageIdx+1)+"을(를) 깼어요!")
-      :"마지막 돌을 내가 주웠어요.<br>상대에게 돌 1개를 남기는 게 비밀이에요.<br>한 번에 최대 "+lv.maxTake+"개씩 주워요.";
+        :"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.<br>레벨 "+(levelIdx+1)+" 스테이지 "+(stageIdx+1)+"을(를) 깼어요!")
+      :"내 차례에 돌이 1개만 남아 패배를 인정했어요.<br>상대에게 돌 1개를 남기는 게 비밀이에요.<br>한 번에 최대 "+lv.maxTake+"개씩 주워요.";
     $("scoreGain").textContent=playerWon?(gain>0?"+"+gain+"점":"이미 최고 점수예요"):"";
 
     /* 결과 버튼: 어느 쪽이든 끝난 판 화면으로는 돌아가지 않는다. */
@@ -1636,8 +1679,9 @@
     }
     setTimeout(function(){
       $("resultOverlay").classList.add("open");
-      if(playerWon)winSound();else loseSound();
-    },playerWon?1050:750);
+      /* 큰 승리/패배 글자는 위로 올라가 결과 창과 함께 계속 보인다 */
+      $("resultBanner").classList.add("settled");
+    },playerWon?1250:950);
   }
   $("resultPrimary").addEventListener("click",function(){
     clickSound();$("resultOverlay").classList.remove("open");
