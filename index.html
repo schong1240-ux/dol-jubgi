@@ -679,7 +679,6 @@
       <button class="icon-btn main-icon nav-home" id="mainBtnGame" aria-label="메인 화면으로 나가기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2V21h-6.2v-5.6H9.2V21H3z" fill="currentColor"/></svg></button>
       <button class="pill-btn nav-back" id="backBtn" aria-label="전 화면인 스테이지 선택으로 돌아가기">←</button>
       <div class="stage-label"><span id="stageTitle">스테이지 1</span><small id="stageSub">돌 4개로 시작</small></div>
-      <button class="pill-btn nav-back" id="restartBtn" aria-label="다시 하기">↻</button>
       <button class="icon-btn" id="soundBtnGame" aria-label="소리 켜기/끄기" style="width:38px;height:38px"></button>
     </div>
 
@@ -1459,9 +1458,8 @@
       var n=parseInt(b.getAttribute("data-take"),10);
       b.disabled=busy||turn!=="player"||n>=remaining;
     });
-    /* 캐릭터가 판 위를 움직이는 동안에는 나가기·다시 하기를 잠근다 */
+    /* 캐릭터가 판 위를 움직이는 동안에는 나가기를 잠근다 */
     $("backBtn").disabled=busy;
-    $("restartBtn").disabled=busy;
     $("mainBtnGame").disabled=busy;
     $("lastWarn").textContent=busy?"":(
       remaining===2?"돌이 2개예요. 1개를 주워 상대에게 마지막 1개를 남기면 이겨요!":"");
@@ -1780,10 +1778,6 @@
     if(resultSecondaryAction)resultSecondaryAction();
   });
   $("backBtn").addEventListener("click",function(){clickSound();goStages(levelIdx);});
-  $("restartBtn").addEventListener("click",function(){
-    clickSound();clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);
-    askFirst(levelIdx,stageIdx,remaining>0?"game":"stages");
-  });
 
   renderSound();
   renderHome();
