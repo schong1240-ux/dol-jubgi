@@ -119,6 +119,14 @@
     background:linear-gradient(180deg,#7fb84a,#4e7d26);color:#fff;font-size:13px;font-weight:900;
     display:grid;place-items:center;border:2px solid #fdf3da;box-shadow:0 3px 8px rgba(8,6,18,.5)}
   .stage-node.white-stone .orb{color:#5a3c14;text-shadow:none}
+  /* 잠긴 스테이지: 앞 스테이지를 깨야 열린다 */
+  .stage-node.locked{cursor:not-allowed}
+  .stage-node.locked .orb{filter:grayscale(.92) brightness(.62);border-color:rgba(253,243,218,.45);
+    box-shadow:0 4px 0 rgba(20,12,30,.5),0 8px 14px rgba(8,6,18,.5)}
+  .stage-node.locked:active .orb{transform:none}
+  .stage-node.locked .cnt{opacity:.72}
+  .stage-node .badge.lock{width:26px;height:26px;top:-8px;right:-5px;
+    background:linear-gradient(180deg,#4a4266,#2c2742)}
   .stage-node.next .orb{animation:node-bounce .75s ease-in-out infinite alternate}
   .stage-node.next .orb::before,.stage-node.next .orb::after{content:"";position:absolute;inset:-7px;border-radius:50%;
     border:3px solid rgba(255,196,106,.95);animation:ring-pulse 1.5s ease-out infinite}
@@ -675,7 +683,7 @@
     <div class="stage-info" id="stageInfo"></div>
     <div class="stage-head">
       <h2>달밤 돌길 지도</h2>
-      <span>스테이지가 오를수록 돌이 1개씩 늘어요</span>
+      <span>앞 스테이지를 깨야 열려요</span>
     </div>
     <div class="stage-map" id="stageMap"></div>
     <div class="home-foot">
@@ -1212,8 +1220,13 @@
   var PINE='<svg width="54" height="48" viewBox="0 0 54 48" aria-hidden="true"><path d="M27 48q-2-16 2-26" stroke="#4a2c0e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 26q-16-3-24 4M29 20q14-7 23-2M28 15q-11-8-20-6" stroke="#4a2c0e" stroke-width="3.5" fill="none" stroke-linecap="round"/><g fill="#2e5c3e"><ellipse cx="7" cy="30" rx="13" ry="6"/><ellipse cx="48" cy="17" rx="13" ry="6"/><ellipse cx="12" cy="9" rx="12" ry="5.5"/><ellipse cx="32" cy="6" rx="14" ry="6"/></g><g fill="#3f7a52" opacity=".85"><ellipse cx="12" cy="27" rx="8" ry="3.6"/><ellipse cx="44" cy="14" rx="8" ry="3.6"/><ellipse cx="32" cy="3.6" rx="9" ry="3.4"/></g></svg>';
   function stageKey(l,si){return l+"-"+si;}
   function isCleared(l,si){return save.cleared.indexOf(stageKey(l,si))>=0;}
-  /* 레벨 1~6과 모든 스테이지는 처음부터 자유롭게 고를 수 있다.
-     깼는지 여부(체크·깬 개수·진행 막대)만 표시로 남긴다. */
+  /* 레벨 1~6은 처음부터 자유롭게 고를 수 있다.
+     스테이지는 각 레벨 안에서 앞 스테이지를 깨야 다음 스테이지가 열린다.
+     1스테이지는 항상 열려 있고, 이미 깬 스테이지는 다시 할 수 있다. */
+  var LOCK='<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#ffe9a8" stroke-width="2.6"/><rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="#ffe9a8"/><circle cx="12" cy="15" r="2" fill="#3a2c4a"/></svg>';
+  function isStageUnlocked(l,si){
+    return si===0||isCleared(l,si)||isCleared(l,si-1);
+  }
   function levelClearedCount(l){
     var n=0;for(var i=0;i<STAGES_PER_LEVEL;i++)if(isCleared(l,i))n++;return n;
   }
@@ -1268,19 +1281,22 @@
     map.innerHTML=html;
     var nextFound=false;
     for(var i=0;i<STAGES_PER_LEVEL;i++)(function(i){
-      var count=stageStones(l,i),cleared=isCleared(l,i);
-      var isNext=!cleared&&!nextFound;if(isNext)nextFound=true;
+      var count=stageStones(l,i),cleared=isCleared(l,i),unlocked=isStageUnlocked(l,i);
+      var isNext=unlocked&&!cleared&&!nextFound;if(isNext)nextFound=true;
       var b=document.createElement("button");
-      b.className="stage-node"+(isNext?" next":"")+(i===STAGES_PER_LEVEL-1?" final":"");
+      b.className="stage-node"+(isNext?" next":"")+(i===STAGES_PER_LEVEL-1?" final":"")+(unlocked?"":" locked");
+      b.disabled=!unlocked;
       b.style.left=NODE_POS[i][0]+"%";b.style.top=NODE_POS[i][1]+"%";
       var col=i%2===0?["#45454f","#0c0c10","rgba(253,243,218,.5)"]
                       :["#fffdf6","#c9bda0","rgba(253,243,218,.65)"];
       b.style.setProperty("--c1",col[0]);b.style.setProperty("--c2",col[1]);b.style.setProperty("--glow",col[2]);
       if(i%2===1)b.classList.add("white-stone");
-      b.setAttribute("aria-label","레벨 "+(l+1)+" 스테이지 "+(i+1)+", 돌 "+count+"개"+(cleared?", 깼어요":""));
+      b.setAttribute("aria-label","레벨 "+(l+1)+" 스테이지 "+(i+1)+", 돌 "+count+"개"+
+        (cleared?", 깼어요":unlocked?"":", 잠겼어요. 앞 스테이지를 깨면 열려요"));
       b.innerHTML='<span class="orb">'+(i===STAGES_PER_LEVEL-1?"★":(i+1))+
-        (cleared?'<span class="badge">✓</span>':"")+'</span><span class="cnt">돌 '+count+'개</span>';
-      b.addEventListener("click",function(){clickSound();askFirst(l,i,"stages");});
+        (cleared?'<span class="badge">✓</span>':unlocked?"":'<span class="badge lock">'+LOCK+'</span>')+
+        '</span><span class="cnt">돌 '+count+'개</span>';
+      b.addEventListener("click",function(){if(!isStageUnlocked(l,i))return;clickSound();askFirst(l,i,"stages");});
       map.appendChild(b);
     })(i);
   }
@@ -1392,6 +1408,7 @@
   /* 결과 창의 화살표는 전 화면인 스테이지 선택으로 간다 */
   $("resultBack").addEventListener("click",function(){clickSound();goStages(levelIdx);});
   function askFirst(l,si,cancelTo){
+    if(!isStageUnlocked(l,si)){goStages(l);return;}
     pendingLevel=l;pendingStage=si;currentLevel=l;firstCancelTo=cancelTo||"stages";hideResultBanner();
     /* 내 캐릭터와 컴퓨터 캐릭터는 메인에서 다시 고르기 전까지 고정.
        스테이지·레벨 이동이나 재시작으로 다시 뽑지 않는다. */
