@@ -136,18 +136,18 @@
   .reset-btn{color:rgba(253,243,218,.85);font-size:12.5px;font-weight:700;text-decoration:underline;min-height:36px;padding:6px 4px;flex:0 0 auto;
     text-shadow:0 1px 4px rgba(8,6,18,.95)}
   .reset-btn.armed{color:#ffc46a;font-weight:900}
-  .level-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;flex:1;min-height:0;margin-top:4px}
-  .level-card{position:relative;overflow:hidden;border-radius:23px;padding:13px 14px 11px;text-align:left;color:#fff8e8;
-    display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:118px;
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:10px;flex:1;min-height:0;margin-top:4px}
+  .level-card{position:relative;overflow:hidden;border-radius:21px;padding:9px 13px 8px;text-align:left;color:#fff8e8;
+    display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:0;
     background:radial-gradient(90% 70% at 18% 0%,rgba(255,255,255,.38),transparent 55%),linear-gradient(155deg,var(--c1),var(--c2));
     border:2.5px solid rgba(253,243,218,.75);
     box-shadow:0 6px 0 rgba(20,12,30,.55),0 14px 24px rgba(8,6,18,.5);
     transition:transform .12s}
   .level-card:active:not(:disabled){transform:translateY(4px)}
-  .level-card .lv-name{font-family:"Jua",sans-serif;font-size:26px;line-height:1.05;text-shadow:0 2px 2px rgba(20,12,30,.5)}
-  .level-card .lv-max{font-weight:900;font-size:14.5px;text-shadow:0 1px 3px rgba(20,12,30,.55)}
-  .level-card .lv-range{font-size:12px;color:rgba(255,248,232,.95);text-shadow:0 1px 3px rgba(20,12,30,.55)}
-  .lv-take{align-self:flex-start;margin:5px 0 3px;padding:2px 10px;border-radius:999px;
+  .level-card .lv-name{font-family:"Jua",sans-serif;font-size:23px;line-height:1.05;text-shadow:0 2px 2px rgba(20,12,30,.5)}
+  .level-card .lv-max{font-weight:900;font-size:13.5px;text-shadow:0 1px 3px rgba(20,12,30,.55)}
+  .level-card .lv-range{font-size:11.5px;color:rgba(255,248,232,.95);text-shadow:0 1px 3px rgba(20,12,30,.55)}
+  .lv-take{align-self:flex-start;margin:4px 0 2px;padding:2px 10px;border-radius:999px;
     background:rgba(20,12,30,.38);border:1px solid rgba(253,243,218,.55);
     font-weight:900;font-size:12.5px;white-space:nowrap;text-shadow:0 1px 3px rgba(20,12,30,.55)}
   .lv-bar{height:8px;border-radius:99px;background:rgba(20,12,30,.45);overflow:hidden;margin-top:5px;
@@ -176,9 +176,14 @@
     border:2px solid #a87f3e;box-shadow:0 4px 0 #7d5a24,0 8px 12px rgba(10,8,20,.45)}
   .pill-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7d5a24}
   .pill-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  .stage-label{flex:1;min-width:0;text-align:center;font-family:"Jua",sans-serif;font-size:15px;color:var(--cream);white-space:nowrap;
-    text-shadow:0 1px 3px rgba(8,6,18,.9),0 0 14px rgba(242,176,74,.4)}
-  .stage-label small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:9.5px;letter-spacing:-.3px;color:var(--cream-dim);font-weight:700;
+  /* 레벨·스테이지 표시: 크게 잘 보이도록 둥근 라운드 박스에 담는다 */
+  .stage-label{flex:1;min-width:0;text-align:center;font-family:"Jua",sans-serif;
+    font-size:clamp(19px,5.6vw,23px);line-height:1.12;color:#5a3c14;white-space:nowrap;
+    padding:6px 10px 5px;border-radius:999px;
+    background:linear-gradient(180deg,#fff8e2,#f7e3b2);
+    border:2.5px solid #d99a3e;
+    box-shadow:0 4px 0 #a87f3e,0 8px 16px rgba(10,8,20,.45),inset 0 1px 0 #fff}
+  .stage-label small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:10.5px;letter-spacing:-.3px;color:#8a5a20;font-weight:700;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 캐릭터 (한복 3D 이미지, 포즈 교체 + 모션) */
   .char-wrap{position:relative;flex:0 0 auto;width:56px;height:84px;display:grid;place-items:end center}
@@ -304,7 +309,7 @@
      모서리가 둥근 나무 판에 옆면 두께와 그림자를 줬다.
      너비는 화면 너비와 남은 높이 중 작은 쪽에 맞춰 한 화면에 잘리지 않게 한다. */
   .ground{position:relative;margin:4px auto 6px;aspect-ratio:1/1;
-    width:min(94%,max(200px,calc(100dvh - 472px)));border-radius:20px;
+    width:min(94%,max(200px,calc(100dvh - 488px)));border-radius:20px;
     container-type:size;
     background:
       radial-gradient(120% 90% at 50% 0%,rgba(255,246,214,.5),transparent 55%),
@@ -362,6 +367,18 @@
   .take-btn[data-take="3"]{background:linear-gradient(180deg,#d96a5a,#b03a2a);box-shadow:0 6px 0 #7c2718,0 12px 20px rgba(8,6,18,.5)}
   .take-btn[data-take="4"]{background:linear-gradient(180deg,#5d8fc0,#35608f);box-shadow:0 6px 0 #22425f,0 12px 20px rgba(8,6,18,.5)}
   .take-btn[data-take="5"]{background:linear-gradient(180deg,#4a5f8f,#2e4468);box-shadow:0 6px 0 #1b2a44,0 12px 20px rgba(8,6,18,.5)}
+  .take-btn[data-take="6"]{background:linear-gradient(180deg,#9a5a8f,#6b3560);box-shadow:0 6px 0 #47203f,0 12px 20px rgba(8,6,18,.5)}
+  /* 레벨 6에서 이미 쓴 숫자: 누가 썼든 꺼진 버튼 + 사용함 표시로 다시 못 쓰게 보인다 */
+  .take-btn.used{opacity:.42;filter:grayscale(.9)}
+  .take-btn.used .lbl{text-decoration:line-through;text-decoration-thickness:2.5px}
+  .take-btn .used-tag{position:absolute;top:5px;right:5px;z-index:2;display:none;
+    padding:1px 6px;border-radius:999px;background:rgba(20,12,30,.78);
+    border:1px solid rgba(253,243,218,.7);font-size:10px;font-weight:900;color:#fdf3da;white-space:nowrap}
+  .take-btn.used .used-tag{display:block}
+  /* 레벨 6에서 그 숫자를 쓰면 마지막 1개를 남길 수 없게 되는 숫자:
+     판이 중간에 막히지 않도록 자동으로 막아 둔다 */
+  .take-btn.blocked{opacity:.55;filter:grayscale(.55)}
+  .take-btn.blocked .used-tag{display:block;background:rgba(90,40,20,.85)}
   .take-btn:active:not(:disabled){transform:translateY(5px)}
   .take-btn:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}
   .take-btn .dots{display:flex;gap:4px;height:27px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:64px}
@@ -371,9 +388,11 @@
   .take-btn .dot.white{background:radial-gradient(circle at 32% 24%,#fff,#ece4d0 55%,#b3a98f);
     box-shadow:inset -2px -3px 4px rgba(122,100,58,.5),0 2px 3px rgba(20,12,30,.45)}
   .take-btn .lbl{font-family:"Jua",sans-serif;font-size:20px;line-height:1;text-shadow:0 2px 2px rgba(20,12,30,.5);white-space:nowrap}
-  .take-row.many{gap:7px}
-  .take-row.many .lbl{font-size:15.5px}
-  .take-row.many .dot{width:13px;height:13px}
+  .take-row.many{gap:6px}
+  .take-row.many .take-btn{padding:10px 1px 8px;border-radius:18px}
+  .take-row.many .lbl{font-size:13.5px;letter-spacing:-.5px}
+  .take-row.many .dot{width:12px;height:12px}
+  .take-row.many .dots{gap:3px;max-width:48px}
   .last-warn{text-align:center;font-size:12.5px;color:#ffb0a0;font-weight:900;min-height:18px;margin-top:7px;
     text-shadow:0 1px 3px rgba(8,6,18,.95)}
 
@@ -543,7 +562,8 @@
     text-shadow:0 1px 4px rgba(8,6,18,.95);animation:rise-in .7s ease both 1.3s}
 
   @media (max-height:680px){
-    .ground{width:min(94%,max(190px,calc(100dvh - 408px)))}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
+    .ground{width:min(94%,max(190px,calc(100dvh - 424px)))}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
+    .stage-label{font-size:19px;padding:5px 8px 4px}.stage-label small{font-size:9.5px}
     .seat .char-wrap{width:62px;height:90px}.seat-player .char-wrap{width:66px;height:96px}
     .seat{gap:10px}.seat-info{min-width:92px;padding:5px 8px}.seat-info .who{font-size:15px}
     .bowl{width:54px;height:42px}.seat::before{width:150px;height:27px}
@@ -554,7 +574,9 @@
     .intro-char .char-wrap{width:86px;height:128px}
     .intro-title{font-size:clamp(44px,13vw,60px)}.start-btn{min-height:58px;font-size:24px}
     .stage-node .orb{width:46px;height:46px;font-size:20px}.stage-node.final .orb{width:54px;height:54px}
-    .level-card{min-height:100px;padding:10px 12px 9px}.level-card .lv-name{font-size:22px}
+    .level-card{min-height:0;padding:7px 11px 6px}.level-card .lv-name{font-size:20px}
+    .level-card .lv-max{font-size:12.5px}.lv-take{font-size:11.5px;margin:3px 0 1px}
+    .lv-bar{margin-top:3px}.stats{margin:9px 0 8px}
     .first-btn{min-height:132px}.first-btn .char-wrap{width:60px;height:90px}
     .result-char .char-wrap{width:80px;height:118px}
   }
@@ -630,11 +652,11 @@
     <div class="stats">
       <div class="stat"><div class="v" id="statScore">0</div><div class="k">총 점수</div></div>
       <div class="stat"><div class="v" id="statWin">0</div><div class="k">이긴 횟수</div></div>
-      <div class="stat"><div class="v" id="statClear">0/40</div><div class="k">깬 스테이지</div></div>
+      <div class="stat"><div class="v" id="statClear">0/60</div><div class="k">깬 스테이지</div></div>
     </div>
 
     <div class="rule-card">
-      레벨마다 한 번에 주울 수 있는 개수가 달라요. 상대에게 <b>1개만</b> 남기면 이겨요.
+      상대에게 <b>1개만</b> 남기면 이겨요. 레벨 6은 <b>1~6을 한 번씩만</b> 써요.
       <span class="warn-line"><span class="warn">내 차례에 1개만 남으면 내가 져요. 조심!</span></span>
     </div>
 
@@ -789,12 +811,22 @@
 <script>
 (function(){
   "use strict";
-  /* 레벨: 한 번에 주울 수 있는 최대 개수 / 스테이지 10개, 시작 돌 1개씩 증가 */
+  /* 레벨: 한 번에 주울 수 있는 최대 개수 / 스테이지 10개, 시작 돌 1개씩 증가.
+     레벨 5는 앞 규칙 그대로 최대 6개까지 반복해서 주울 수 있다 (돌 16~25개).
+     레벨 6은 최대 6개까지지만 1·2·3·4·5·6 각 숫자를 그 판에서 딱 한 번씩만
+     쓸 수 있다 (누가 썼든 다시 못 쓴다). 돌은 13개부터 22개까지 1개씩 는다:
+     1~6의 합이 21이라 마지막 스테이지 22개는 여섯 숫자를 다 써야 1개가 남고,
+     나머지 스테이지도 선공/후공 중 이기는 쪽이 갈리게 계산해 정했다
+     (돌 13·14·15·17·22개는 후공이, 나머지는 선공이 이기는 판).
+     그 숫자를 쓰면 마지막 1개를 남길 수 없게 되는 수는 자동으로 막아,
+     쓸 숫자가 없어 중간에 멈추는 일 없이 마지막 돌 규칙으로만 끝난다. */
   var LEVELS=[
     {maxTake:2,start:4, name:"등불 마루",  c1:"#eda83e",c2:"#b05a1e",glow:"rgba(237,168,62,.55)"},
     {maxTake:3,start:7, name:"보름달 마루",c1:"#6fa8d8",c2:"#3d74ab",glow:"rgba(111,168,216,.55)"},
     {maxTake:4,start:10,name:"족자 앞",    c1:"#7fae56",c2:"#4e7d2e",glow:"rgba(127,174,86,.55)"},
-    {maxTake:5,start:13,name:"사랑채",     c1:"#4a5f8f",c2:"#24365c",glow:"rgba(120,150,210,.6)"}];
+    {maxTake:5,start:13,name:"사랑채",     c1:"#4a5f8f",c2:"#24365c",glow:"rgba(120,150,210,.6)"},
+    {maxTake:6,start:16,name:"안채",       c1:"#3f9a8a",c2:"#1f5f56",glow:"rgba(63,154,138,.6)"},
+    {maxTake:6,start:13,name:"한 번씩 마루",once:true,c1:"#9a5a8f",c2:"#5f2d52",glow:"rgba(196,120,180,.65)"}];
   var STAGES_PER_LEVEL=10;
   function stageStones(l,si){return LEVELS[l].start+si;}
   var SAVE_KEY="majimag-dol-jubgi-v2";
@@ -1212,13 +1244,15 @@
       b.className="level-card"+(unlocked?"":" locked");
       b.style.setProperty("--c1",lv.c1);b.style.setProperty("--c2",lv.c2);b.style.setProperty("--glow",lv.glow);
       b.disabled=!unlocked;
-      b.setAttribute("aria-label","레벨 "+(l+1)+" "+lv.name+", 한 번에 최대 "+lv.maxTake+"개, 돌 "+lv.start+"개부터 "+(lv.start+9)+"개까지"+
+      b.setAttribute("aria-label","레벨 "+(l+1)+" "+lv.name+
+        (lv.once?", 1부터 6까지 각 숫자를 한 번씩만 쓸 수 있어요":", 한 번에 최대 "+lv.maxTake+"개")+
+        ", 돌 "+lv.start+"개부터 "+(lv.start+9)+"개까지"+
         (unlocked?", "+done+"스테이지 깼어요":", 잠김. 앞 레벨을 다 깨면 열려요"));
       b.innerHTML=
         (unlocked?(done===STAGES_PER_LEVEL?'<span class="lv-done">✓</span>':""):'<span class="lv-lock">'+LOCK_SVG+'</span>')+
         '<span class="lv-name">레벨 '+(l+1)+'</span>'+
         '<span class="lv-max">'+lv.name+'</span>'+
-        '<span class="lv-take">최대 '+lv.maxTake+'개씩</span>'+
+        '<span class="lv-take">'+(lv.once?"1~6 한 번씩만":"최대 "+lv.maxTake+"개씩")+'</span>'+
         '<span class="lv-range">돌 '+lv.start+'개 → '+(lv.start+9)+'개</span>'+
         '<span class="lv-bar"><i style="width:'+(done*10)+'%"></i></span>'+
         '<span class="lv-prog">'+(unlocked?done+" / 10 깼어요":"앞 레벨을 다 깨면 열려요")+'</span>';
@@ -1231,9 +1265,14 @@
     currentLevel=l;
     var lv=LEVELS[l];
     $("stagesTitle").textContent="레벨 "+(l+1)+" · "+lv.name;
-    $("stagesSub").textContent="한 번에 최대 "+lv.maxTake+"개까지 주워요";
-    $("stageInfo").innerHTML="한 번에 <b>1개부터 "+lv.maxTake+"개까지</b> 골라 주워요. "+
-      "스테이지가 오를수록 시작 돌이 <b>1개씩</b> 늘고 컴퓨터도 똑똑해져요.";
+    $("stagesSub").textContent=lv.once
+      ?"1부터 6까지, 각 숫자는 한 번씩만 써요"
+      :"한 번에 최대 "+lv.maxTake+"개까지 주워요";
+    $("stageInfo").innerHTML=lv.once
+      ?"<b>1·2·3·4·5·6</b> 각 숫자는 누가 썼든 그 판에서 <b>딱 한 번만</b> 쓸 수 있어요. "+
+       "쓴 숫자는 버튼이 꺼지고, 마지막 1개를 남길 수 없게 되는 숫자는 막혀요."
+      :"한 번에 <b>1개부터 "+lv.maxTake+"개까지</b> 골라 주워요. "+
+       "스테이지가 오를수록 시작 돌이 <b>1개씩</b> 늘고 컴퓨터도 똑똑해져요.";
     var map=$("stageMap");
     var d="M"+NODE_POS.map(function(p){return p[0]+" "+p[1];}).join(" L");
     var html='<svg class="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
@@ -1282,6 +1321,42 @@
   /* ===== 게임 상태 ===== */
   var levelIdx=0,stageIdx=0,remaining=0,turn="player",busy=false,firstPlayer="player";
   var picked={player:0,cpu:0},pendingLevel=0,pendingStage=0,cpuTimer=null,cpuPickTimer=null,firstCancelTo="stages";
+  /* 레벨 6 한 번씩 규칙: 이번 판에서 이미 쓴 숫자들 (누가 썼든 다시 못 쓴다) */
+  var usedNumbers={};
+  function isOnceLevel(){return !!LEVELS[levelIdx].once;}
+  function usedMask(){
+    var mask=0;
+    for(var n=1;n<=6;n++)if(usedNumbers[n])mask|=(1<<(n-1));
+    return mask;
+  }
+  /* 남은 돌 r개에서 남은 숫자들로 마지막 1개를 남길 수 있는지 계산한다.
+     이게 안 되는 수를 두면 쓸 숫자가 없어 판이 중간에 막히므로,
+     그런 숫자는 버튼을 막아 아예 못 두게 한다. */
+  function onceCompletable(r,mask,cache){
+    if(r===1)return true;
+    var key=r+"|"+mask;
+    if(key in cache)return cache[key];
+    var result=false;
+    for(var n=1;n<=6;n++){
+      if(mask&(1<<(n-1))||n>=r)continue;
+      if(onceCompletable(r-n,mask|(1<<(n-1)),cache)){result=true;break;}
+    }
+    cache[key]=result;
+    return result;
+  }
+  function legalTakes(){
+    var out=[];
+    if(isOnceLevel()){
+      var mask=usedMask(),cache={};
+      for(var n=1;n<=6;n++)
+        if(!(mask&(1<<(n-1)))&&n<remaining&&onceCompletable(remaining-n,mask|(1<<(n-1)),cache))
+          out.push(n);
+      return out;
+    }
+    for(var m=1;m<=LEVELS[levelIdx].maxTake;m++)
+      if(m<remaining)out.push(m);
+    return out;
+  }
   var resultPrimaryAction=null,resultSecondaryAction=null;
 
   function hideResultBanner(){
@@ -1341,7 +1416,7 @@
     /* 내 캐릭터와 컴퓨터 캐릭터는 메인에서 다시 고르기 전까지 고정.
        스테이지·레벨 이동이나 재시작으로 다시 뽑지 않는다. */
     $("firstDesc").textContent="레벨 "+(l+1)+" · 스테이지 "+(si+1)+" · 돌 "+stageStones(l,si)+
-      "개 · 최대 "+LEVELS[l].maxTake+"개씩";
+      (LEVELS[l].once?"개 · 1~6 한 번씩만":"개 · 최대 "+LEVELS[l].maxTake+"개씩");
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.add("open");
   }
@@ -1427,19 +1502,19 @@
       b.className="take-btn";b.setAttribute("data-take",n);
       b.setAttribute("aria-label",n+"개 줍기");
       var dots="";for(var i=0;i<n;i++)dots+='<span class="dot '+(i%2===0?"black":"white")+'"></span>';
-      b.innerHTML='<span class="dots">'+dots+'</span><span class="lbl">'+n+'개 줍기</span>';
+      b.innerHTML='<span class="used-tag">사용함</span><span class="dots">'+dots+'</span><span class="lbl">'+n+'개 줍기</span>';
       row.appendChild(b);
     })(n);
   }
   function startGame(l,si,first){
     clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);
     levelIdx=l;stageIdx=si;currentLevel=l;firstPlayer=first;turn=first;busy=false;hideResultBanner();
-    remaining=stageStones(l,si);picked={player:0,cpu:0};
+    remaining=stageStones(l,si);picked={player:0,cpu:0};usedNumbers={};
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.remove("open");
     clearCharActs();
     $("stageTitle").textContent="레벨 "+(l+1)+" · 스테이지 "+(si+1);
-    $("stageSub").textContent="돌 "+remaining+"개 · 최대 "+LEVELS[l].maxTake+"개씩 · "+(first==="player"?"내가 먼저":"컴퓨터가 먼저");
+    $("stageSub").textContent="돌 "+remaining+"개 · "+(LEVELS[l].once?"1~6 한 번씩만":"최대 "+LEVELS[l].maxTake+"개씩")+" · "+(first==="player"?"내가 먼저":"컴퓨터가 먼저");
     buildTakeButtons(LEVELS[l].maxTake);
     buildStones(remaining);
     showScreen("game");
@@ -1454,15 +1529,29 @@
     $("basketCpu").textContent=picked.cpu;
     $("fighterPlayer").classList.toggle("turn",turn==="player"&&remaining>0);
     $("fighterCpu").classList.toggle("turn",turn==="cpu"&&remaining>0);
+    var legal=isOnceLevel()?legalTakes():null;
     document.querySelectorAll(".take-btn").forEach(function(b){
       var n=parseInt(b.getAttribute("data-take"),10);
-      b.disabled=busy||turn!=="player"||n>=remaining;
+      var used=isOnceLevel()&&!!usedNumbers[n];
+      /* 안 쓴 숫자라도 쓰면 마지막 1개를 남길 수 없게 되면 막힌 숫자다 */
+      var blocked=isOnceLevel()&&!used&&n<remaining&&legal.indexOf(n)<0;
+      b.classList.toggle("used",used);
+      b.classList.toggle("blocked",blocked);
+      var tag=b.querySelector(".used-tag");
+      if(tag)tag.textContent=used?"사용함":"막혀요";
+      b.disabled=busy||turn!=="player"||n>=remaining||used||blocked;
+      b.setAttribute("aria-label",used?n+"개 줍기, 이미 사용해서 다시 못 써요"
+        :blocked?n+"개 줍기, 지금 쓰면 마지막 1개를 남길 수 없어 막혀 있어요"
+        :n+"개 줍기");
     });
     /* 캐릭터가 판 위를 움직이는 동안에는 나가기를 잠근다 */
     $("backBtn").disabled=busy;
     $("mainBtnGame").disabled=busy;
     $("lastWarn").textContent=busy?"":(
-      remaining===2?"돌이 2개예요. 1개를 주워 상대에게 마지막 1개를 남기면 이겨요!":"");
+      remaining===2&&!(isOnceLevel()&&usedNumbers[1])
+        ?"돌이 2개예요. 1개를 주워 상대에게 마지막 1개를 남기면 이겨요!"
+        :isOnceLevel()&&turn==="player"&&remaining>1
+        ?"남은 숫자: "+legalTakes().join(" · ")+" (한 번씩만 써요)":"");
   }
   function sparkles(el){
     var ground=$("ground"),gr=ground.getBoundingClientRect(),r=el.getBoundingClientRect();
@@ -1633,6 +1722,7 @@
     return true;
   }
   function doTake(who,n,presetTargets){
+    if(isOnceLevel())usedNumbers[n]=true; /* 누가 썼든 그 숫자는 다시 못 쓴다 */
     busy=true;updateHud();
     var targets=(presetTargets&&presetTargets.length)?presetTargets:pickRandomStones(n);
     var token=++moveToken;
@@ -1641,6 +1731,11 @@
       /* 돌이 마지막 1개만 남으면 다음 차례인 쪽이 굳이 줍지 않고
          패배를 인정한 것으로 바로 끝난다. 마지막 돌 줍는 모션은 없다. */
       if(remaining<=1){finish(who==="player"?"cpu":"player");return;}
+      /* 레벨 6: 다음 차례인데 쓸 수 있는 숫자가 하나도 없으면
+         그 차례가 패배를 인정한 것으로 바로 끝난다 (판이 멈추지 않는다) */
+      if(isOnceLevel()&&legalTakes().length===0){
+        finish(who==="player"?"cpu":"player","noMoves");return;
+      }
       busy=false;
       turn=who==="player"?"cpu":"player";
       updateHud();
@@ -1649,14 +1744,50 @@
         setCharAct("cpu","act-think");
         scheduleCpu();
       }else{
-        setMessage("내 차례예요! 몇 개 주울까요?<span class='sub'>컴퓨터가 "+n+"개를 주웠어요</span>");
+        setMessage("내 차례예요! 몇 개 주울까요?<span class='sub'>컴퓨터가 "+n+"개를 주웠어요"+
+          (isOnceLevel()?" · "+n+"은 이제 못 써요":"")+"</span>");
       }
     });
   }
   /* 컴퓨터의 수: 상대에게 1, 1+(최대+1), 1+2(최대+1)…개를 남기는 게 최선.
      레벨·스테이지 초반에는 자주 실수하고 뒤로 갈수록 똑똑해진다. */
-  function cpuSmartProb(){return Math.min(0.96,0.04+levelIdx*0.16+stageIdx*0.045);}
+  function cpuSmartProb(){
+    /* 레벨 6은 초반 스테이지에서 자주 실수하고 뒤로 갈수록 계산이 정확해진다 */
+    if(isOnceLevel())return Math.min(0.95,0.3+stageIdx*0.075);
+    return Math.min(0.96,0.04+levelIdx*0.16+stageIdx*0.045);
+  }
+  /* 레벨 6 컴퓨터 계산: 남은 돌과 남은 숫자를 모두 따져
+     지금 차례인 쪽이 이기는 자리인지 끝까지 계산한다.
+     마지막 1개를 남길 수 없게 되는 수는 사람과 똑같이 둘 수 없다. */
+  function onceWin(r,mask,cache){
+    var key=r+"|"+mask;
+    if(key in cache)return cache[key];
+    var result=false,compCache={};
+    for(var n=1;n<=6;n++){
+      if(mask&(1<<(n-1))||n>=r)continue;
+      if(!onceCompletable(r-n,mask|(1<<(n-1)),compCache))continue;
+      if(!onceWin(r-n,mask|(1<<(n-1)),cache)){result=true;break;}
+    }
+    cache[key]=result;
+    return result;
+  }
+  function cpuChooseOnce(){
+    var legal=legalTakes();
+    if(!legal.length)return 0;
+    var mask=usedMask();
+    var cache={};
+    var optimal=legal.filter(function(n){return !onceWin(remaining-n,mask|(1<<(n-1)),cache);});
+    var smart=Math.random()<cpuSmartProb();
+    var pool;
+    if(smart&&optimal.length)pool=optimal;
+    else if(!smart){
+      var mistakes=legal.filter(function(n){return optimal.indexOf(n)<0;});
+      pool=mistakes.length?mistakes:legal;
+    }else pool=legal; /* 이기는 수가 없는 자리에서는 아무거나 둔다 */
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
   function cpuChoose(){
+    if(isOnceLevel())return cpuChooseOnce();
     var maxTake=LEVELS[levelIdx].maxTake;
     var max=Math.min(maxTake,remaining-1); /* 마지막 1개는 남겨야 한다 */
     if(remaining<=1)return 0; /* 마지막 1개는 줍지 않고 패배 인정으로 끝난다 */
@@ -1676,7 +1807,9 @@
     clearTimeout(cpuTimer);
     cpuTimer=setTimeout(function(){
       if(turn!=="cpu"||remaining<=1)return;
-      var n=cpuChoose(),targets=pickRandomStones(n);
+      var n=cpuChoose();
+      if(!n){finish("cpu","noMoves");return;}
+      var targets=pickRandomStones(n);
       targets.forEach(function(el){el.classList.add("highlight");});
       setMessage("컴퓨터가 <b style='color:#ffc46a'>"+n+"개</b>를 주워요!");
       cpuPickTimer=setTimeout(function(){doTake("cpu",n,targets);},560);
@@ -1687,12 +1820,16 @@
     if(!b||b.disabled||busy||turn!=="player")return;
     var n=parseInt(b.getAttribute("data-take"),10);
     if(n>=remaining)return; /* 마지막 돌까지 다 줍지는 않는다 */
-    setMessage("내가 <b style='color:#ffc46a'>"+n+"개</b>를 주웠어요!");
+    if(isOnceLevel()&&usedNumbers[n])return; /* 쓴 숫자는 다시 못 쓴다 */
+    if(isOnceLevel()&&legalTakes().indexOf(n)<0)return; /* 막힌 숫자는 못 쓴다 */
+    setMessage("내가 <b style='color:#ffc46a'>"+n+"개</b>를 주웠어요!"+
+      (isOnceLevel()?"<span class='sub'>"+n+"은 이제 못 써요</span>":""));
     doTake("player",n);
   });
 
-  /* loser: 돌 1개가 남은 차례라 패배를 인정한 쪽 */
-  function finish(loser){
+  /* loser: 돌 1개가 남은 차례라 패배를 인정한 쪽.
+     reason이 "noMoves"면 레벨 6에서 쓸 수 있는 숫자가 없어 패배한 경우다. */
+  function finish(loser,reason){
     busy=true;updateHud();
     var playerWon=loser==="cpu",gain=0;
     var isLastStage=stageIdx+1>=STAGES_PER_LEVEL;
@@ -1711,9 +1848,13 @@
     /* 캐릭터 승패 포즈·액션 + 폭죽 */
     setCharAct(playerWon?"player":"cpu","act-win");
     setCharAct(playerWon?"cpu":"player","act-lose");
-    setMessage(playerWon
-      ?"컴퓨터 차례에 돌이 1개만 남았어요. 컴퓨터가 패배를 인정했어요!"
-      :"내 차례에 돌이 1개만 남았어요. 패배를 인정했어요…");
+    setMessage(reason==="noMoves"
+      ?(playerWon
+        ?"컴퓨터 차례인데 쓸 수 있는 숫자가 없어요. 컴퓨터가 패배를 인정했어요!"
+        :"내 차례인데 쓸 수 있는 숫자가 없어요. 패배를 인정했어요…")
+      :(playerWon
+        ?"컴퓨터 차례에 돌이 1개만 남았어요. 컴퓨터가 패배를 인정했어요!"
+        :"내 차례에 돌이 1개만 남았어요. 패배를 인정했어요…"));
     /* 중앙 큰 글자 + 짧은 승패 효과음 + 이기면 폭죽·색종이 (긴 결과 음악 없음) */
     showResultBanner(playerWon);
     if(playerWon)winSound();else loseSound();
@@ -1725,14 +1866,20 @@
     setPose(rc,playerWon?"happy":"sad");
     $("resultTitle").textContent=playerWon?"이겼어요!":"아쉬워요…";
     var lv=LEVELS[levelIdx];
+    var winWhy=reason==="noMoves"
+      ?"컴퓨터 차례인데 쓸 수 있는 숫자가 없어 패배를 인정했어요."
+      :"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.";
     $("resultDesc").innerHTML=playerWon
       ?(isLastStage&&isLastLevel
-        ?"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.<br><b>모든 레벨을 다 깼어요. 대단해요!</b>"
+        ?winWhy+"<br><b>모든 레벨을 다 깼어요. 대단해요!</b>"
         :isLastStage
-        ?"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.<br>레벨 "+(levelIdx+1)+"을(를) 다 깼어요!"+
+        ?winWhy+"<br>레벨 "+(levelIdx+1)+"을(를) 다 깼어요!"+
           (nextLevelWasLocked?"<br><b>레벨 "+(levelIdx+2)+"이(가) 열렸어요!</b>":"")
-        :"컴퓨터 차례에 돌이 1개만 남아 패배를 인정했어요.<br>레벨 "+(levelIdx+1)+" 스테이지 "+(stageIdx+1)+"을(를) 깼어요!")
-      :"내 차례에 돌이 1개만 남아 패배를 인정했어요.<br>상대에게 돌 1개를 남기는 게 비밀이에요.<br>한 번에 최대 "+lv.maxTake+"개씩 주워요.";
+        :winWhy+"<br>레벨 "+(levelIdx+1)+" 스테이지 "+(stageIdx+1)+"을(를) 깼어요!")
+      :(reason==="noMoves"
+        ?"내 차례인데 쓸 수 있는 숫자가 없어 패배를 인정했어요.<br>작은 숫자를 아껴 두는 게 비밀이에요.<br>1~6은 한 번씩만 써요."
+        :"내 차례에 돌이 1개만 남아 패배를 인정했어요.<br>상대에게 돌 1개를 남기는 게 비밀이에요.<br>"+
+          (lv.once?"1~6은 한 번씩만 써요.":"한 번에 최대 "+lv.maxTake+"개씩 주워요."));
     $("scoreGain").textContent=playerWon?(gain>0?"+"+gain+"점":"이미 최고 점수예요"):"";
 
     /* 결과 버튼: 어느 쪽이든 끝난 판 화면으로는 돌아가지 않는다. */
