@@ -128,30 +128,16 @@
     box-shadow:0 6px 0 rgba(20,12,30,.55),0 14px 24px rgba(8,6,18,.5);
     transition:transform .12s}
   .level-card:active:not(:disabled){transform:translateY(4px)}
-  .level-card::after{content:"";position:absolute;right:12px;bottom:12px;width:52px;height:52px;opacity:.92;
-    border-radius:50%;
-    background:radial-gradient(ellipse 55% 40% at 32% 20%,rgba(255,255,255,.7),transparent 70%),
-      linear-gradient(155deg,#45454f,#14141a 58%,#000);
-    box-shadow:inset -6px -8px 12px rgba(0,0,0,.7),0 7px 12px rgba(20,12,30,.45)}
-  .level-card:nth-child(even)::after{
-    background:radial-gradient(ellipse 55% 40% at 32% 20%,rgba(255,255,255,.95),transparent 70%),
-      linear-gradient(155deg,#fffdf6,#ece4d0 58%,#b3a98f);
-    box-shadow:inset -6px -8px 12px rgba(122,100,58,.5),0 7px 12px rgba(20,12,30,.4)}
   .level-card .lv-name{font-family:"Jua",sans-serif;font-size:26px;line-height:1.05;text-shadow:0 2px 2px rgba(20,12,30,.5)}
   .level-card .lv-max{font-weight:900;font-size:14.5px;text-shadow:0 1px 3px rgba(20,12,30,.55)}
   .level-card .lv-range{font-size:12px;color:rgba(255,248,232,.95);text-shadow:0 1px 3px rgba(20,12,30,.55)}
-  .lv-dots{display:flex;gap:4px;margin:4px 0 2px;align-items:center;flex-wrap:nowrap}
-  .lv-dots em{font-style:normal;font-weight:900;font-size:12.5px;margin-left:5px;white-space:nowrap;text-shadow:0 1px 3px rgba(20,12,30,.55)}
-  .lv-dots span{flex:0 0 auto;width:13px;height:13px;border-radius:50%;
-    background:radial-gradient(circle at 32% 26%,#777784,#1d1d24 55%,#000);
-    box-shadow:inset -2px -3px 4px rgba(0,0,0,.7),0 2px 3px rgba(20,12,30,.45)}
-  .lv-dots span:nth-child(even){
-    background:radial-gradient(circle at 32% 26%,#fff,#ece4d0 55%,#b3a98f);
-    box-shadow:inset -2px -3px 4px rgba(122,100,58,.5),0 2px 3px rgba(20,12,30,.4)}
+  .lv-take{align-self:flex-start;margin:5px 0 3px;padding:2px 10px;border-radius:999px;
+    background:rgba(20,12,30,.38);border:1px solid rgba(253,243,218,.55);
+    font-weight:900;font-size:12.5px;white-space:nowrap;text-shadow:0 1px 3px rgba(20,12,30,.55)}
   .lv-bar{height:8px;border-radius:99px;background:rgba(20,12,30,.45);overflow:hidden;margin-top:5px;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
   .lv-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe9a8,#f2b04a);transition:width .4s}
-  .lv-prog{max-width:calc(100% - 56px);font-size:11.5px;font-weight:700;color:rgba(255,248,232,.97);margin-top:3px;text-shadow:0 1px 3px rgba(20,12,30,.55)}
+  .lv-prog{font-size:11.5px;font-weight:700;color:rgba(255,248,232,.97);margin-top:3px;text-shadow:0 1px 3px rgba(20,12,30,.55)}
   .level-card.locked{filter:grayscale(.55) brightness(.78);cursor:not-allowed}
   .lv-lock{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
     background:rgba(20,16,44,.55);border:1.5px solid rgba(253,243,218,.6);z-index:2}
@@ -358,35 +344,39 @@
   .intro-sub{font-size:15.5px;color:var(--cream);font-weight:700;line-height:1.55;margin:8px 0 4px;
     text-shadow:0 1px 3px rgba(8,6,18,.95);animation:rise-in .7s ease both .35s}
   .intro-sub b{color:#ffc46a}
-  .intro-stage{position:relative;width:min(380px,94vw);height:232px;margin:4px 0 2px}
-  .intro-gem{position:absolute;width:34px;height:34px;
-    border-radius:50%;
-    background:radial-gradient(ellipse 55% 40% at 32% 20%,rgba(255,255,255,.65),transparent 70%),
-      linear-gradient(155deg,var(--c1),var(--c2));
-    box-shadow:inset 4px 5px 8px rgba(255,255,255,.5),inset -5px -7px 9px rgba(40,24,8,.4),0 5px 8px rgba(8,6,18,.55);
-    animation:gem-float 2.3s ease-in-out infinite alternate}
-  @keyframes gem-float{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-13px) rotate(10deg)}}
-  .intro-char{position:absolute;bottom:10px}
+  .intro-stage{position:relative;width:min(400px,96vw);height:246px;margin:2px 0 2px}
+  .intro-char{position:absolute;bottom:12px;z-index:3}
   .intro-char .char-wrap{width:104px;height:156px}
-  .intro-char.left{left:3%;animation:enter-left .9s cubic-bezier(.2,1.4,.35,1) both .45s}
-  .intro-char.right{right:3%;animation:enter-right .9s cubic-bezier(.2,1.4,.35,1) both .6s}
+  .intro-char.left{left:0;animation:enter-left .9s cubic-bezier(.2,1.4,.35,1) both .45s}
+  .intro-char.right{right:0;animation:enter-right .9s cubic-bezier(.2,1.4,.35,1) both .6s}
   @keyframes enter-left{from{transform:translateX(-130px) rotate(-14deg);opacity:0}to{transform:translateX(0) rotate(0);opacity:1}}
   @keyframes enter-right{from{transform:translateX(130px) rotate(14deg);opacity:0}to{transform:translateX(0) rotate(0);opacity:1}}
   .intro-char .char-wrap img{animation:char-bob .7s ease-in-out infinite alternate}
-  .intro-vs{position:absolute;left:50%;bottom:138px;transform:translateX(-50%);font-family:"Jua",sans-serif;
+  .intro-vs{position:absolute;left:50%;top:0;z-index:4;transform:translateX(-50%);font-family:"Jua",sans-serif;
     font-size:30px;color:#ffc46a;text-shadow:0 2px 0 rgba(90,50,10,.9),0 0 18px rgba(242,176,74,.7);
     animation:vs-pop .6s cubic-bezier(.2,1.6,.4,1) both 1.05s}
   @keyframes vs-pop{from{transform:translateX(-50%) scale(0) rotate(-30deg)}to{transform:translateX(-50%) scale(1) rotate(-6deg)}}
-  /* 인트로 미니 바둑판도 9줄 × 9줄 정사각형, 둥근 모서리·두께 */
-  .intro-ground{position:absolute;left:50%;margin-left:-66px;bottom:6px;width:132px;height:132px;border-radius:14px;
+  /* 인트로 바둑판: 게임 판과 같은 9줄 × 9줄 정사각형.
+     모서리가 둥근 나무 판에 옆면 두께·그림자를 주고,
+     격자줄·화점은 SVG로, 돌은 판 안 교차점 위에만 놓는다. */
+  .intro-ground{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:1;
+    width:min(182px,47vw);aspect-ratio:1/1;border-radius:16px;
     background:
-      radial-gradient(circle at 50% 50%,rgba(43,29,12,.9) 0 3px,transparent 4px),
-      repeating-linear-gradient(90deg,rgba(43,29,12,.85) 0 1.4px,transparent 1.4px 14px),
-      repeating-linear-gradient(0deg,rgba(43,29,12,.85) 0 1.4px,transparent 1.4px 14px),
-      linear-gradient(180deg,#f0cd8a,#e7bc6f 60%,#dca959);
-    background-position:0 0,10px 0,0 10px,0 0;
+      radial-gradient(120% 90% at 50% 0%,rgba(255,246,214,.5),transparent 55%),
+      repeating-linear-gradient(94deg,rgba(170,116,44,.13) 0 4px,transparent 4px 11px),
+      repeating-linear-gradient(88deg,rgba(255,240,200,.18) 0 2px,transparent 2px 17px),
+      linear-gradient(180deg,#f0cd8a 0%,#e7bc6f 52%,#dca959 100%);
     border:3px solid #7c4f1c;
-    box-shadow:0 5px 0 #8a5a20,0 10px 0 #5d3a12,0 20px 30px rgba(8,6,18,.6),inset 0 2px 0 rgba(255,246,218,.9)}
+    box-shadow:inset 0 2px 0 rgba(255,246,218,.9),inset 0 -9px 16px rgba(140,90,26,.32),
+      inset 5px 0 12px rgba(140,90,26,.16),inset -5px 0 12px rgba(140,90,26,.16),
+      0 5px 0 #8a5a20,0 10px 0 #5d3a12,0 22px 32px rgba(8,6,18,.62)}
+  .intro-ground::before{content:"";position:absolute;inset:7px;border-radius:11px;pointer-events:none;
+    border:1.5px solid rgba(122,79,28,.4);
+    box-shadow:inset 0 1px 0 rgba(255,246,218,.55)}
+  /* 격자 영역은 게임 판과 똑같이 사방 7.5% 여백 */
+  .intro-grid{position:absolute;inset:7.5%;width:85%;height:85%}
+  /* 인트로 돌: 판 안 교차점 중심에 정확히 얹힌다 (판 밖으로 나가지 않음) */
+  .intro-stone{width:14.5%;z-index:2}
   .start-btn{position:relative;overflow:hidden;margin-top:14px;min-width:min(300px,84vw);min-height:68px;border-radius:999px;
     font-family:"Jua",sans-serif;font-size:27px;color:#fff8e8;letter-spacing:1px;
     text-shadow:0 2px 3px rgba(60,30,5,.5);border:3px solid rgba(253,243,218,.9);
@@ -406,7 +396,9 @@
   @media (max-height:680px){
     .ground{width:min(100%,max(170px,calc(100dvh - 378px)))}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
     .rule-card{font-size:12.5px;padding:8px 13px}
-    .message{min-height:40px;font-size:15px}.intro-stage{height:190px}
+    .message{min-height:40px;font-size:15px}.intro-stage{height:196px}
+    .intro-ground{width:min(142px,47vw);bottom:8px}
+    .intro-vs{font-size:24px}
     .intro-char .char-wrap{width:86px;height:128px}
     .intro-title{font-size:clamp(44px,13vw,60px)}.start-btn{min-height:58px;font-size:24px}
     .stage-node .orb{width:46px;height:46px;font-size:20px}.stage-node.final .orb{width:54px;height:54px}
@@ -433,11 +425,24 @@
   <div class="game-title intro-title">마지막 돌 줍기</div>
   <p class="intro-sub">컴퓨터와 번갈아 돌을 주워요.<br><b>마지막 돌을 줍는 사람이 져요!</b></p>
   <div class="intro-stage" aria-hidden="true">
-    <div class="intro-ground"></div>
-    <span class="intro-gem" style="left:44%;top:2px;--c1:#33333d;--c2:#000"></span>
-    <span class="intro-gem" style="left:29%;top:40px;width:24px;height:24px;--c1:#fffdf6;--c2:#b3a98f;animation-delay:.5s"></span>
-    <span class="intro-gem" style="left:61%;top:44px;width:26px;height:26px;--c1:#33333d;--c2:#000;animation-delay:1s"></span>
-    <span class="intro-gem" style="left:44%;bottom:52px;width:30px;height:30px;--c1:#fffdf6;--c2:#b3a98f;animation-delay:.25s"></span>
+    <!-- 9줄 × 9줄 바둑판: 격자줄·화점, 흑돌·백돌은 판 안 교차점 위에만 -->
+    <div class="intro-ground">
+      <svg class="intro-grid" viewBox="0 0 800 800" aria-hidden="true">
+        <path d="M0 0H800M0 100H800M0 200H800M0 300H800M0 400H800M0 500H800M0 600H800M0 700H800M0 800H800M0 0V800M100 0V800M200 0V800M300 0V800M400 0V800M500 0V800M600 0V800M700 0V800M800 0V800" fill="none" stroke="#2b1d0c" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+        <rect x="0" y="0" width="800" height="800" fill="none" stroke="#2b1d0c" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+        <g fill="#2b1d0c"><circle cx="200" cy="200" r="15"/><circle cx="600" cy="200" r="15"/><circle cx="400" cy="400" r="15"/><circle cx="200" cy="600" r="15"/><circle cx="600" cy="600" r="15"/></g>
+      </svg>
+      <!-- 교차점 좌표: 7.5% + 줄번호 × 10.625% -->
+      <span class="stone black intro-stone" style="left:39.375%;top:39.375%"></span>
+      <span class="stone white intro-stone" style="left:60.625%;top:39.375%"></span>
+      <span class="stone white intro-stone" style="left:39.375%;top:60.625%"></span>
+      <span class="stone black intro-stone" style="left:60.625%;top:60.625%"></span>
+      <span class="stone black intro-stone" style="left:50%;top:50%"></span>
+      <span class="stone white intro-stone" style="left:50%;top:28.75%"></span>
+      <span class="stone black intro-stone" style="left:28.75%;top:50%"></span>
+      <span class="stone black intro-stone" style="left:71.25%;top:50%"></span>
+      <span class="stone white intro-stone" style="left:50%;top:71.25%"></span>
+    </div>
     <div class="intro-char left"><span class="char-wrap" data-char="player"></span></div>
     <div class="intro-char right"><span class="char-wrap" data-char="cpu"></span></div>
     <div class="intro-vs">VS</div>
@@ -891,14 +896,13 @@
       b.className="level-card"+(unlocked?"":" locked");
       b.style.setProperty("--c1",lv.c1);b.style.setProperty("--c2",lv.c2);b.style.setProperty("--glow",lv.glow);
       b.disabled=!unlocked;
-      var dots="";for(var i=0;i<lv.maxTake;i++)dots+="<span></span>";
       b.setAttribute("aria-label","레벨 "+(l+1)+" "+lv.name+", 한 번에 최대 "+lv.maxTake+"개, 돌 "+lv.start+"개부터 "+(lv.start+9)+"개까지"+
         (unlocked?", "+done+"스테이지 깼어요":", 잠김. 앞 레벨을 다 깨면 열려요"));
       b.innerHTML=
         (unlocked?(done===STAGES_PER_LEVEL?'<span class="lv-done">✓</span>':""):'<span class="lv-lock">'+LOCK_SVG+'</span>')+
         '<span class="lv-name">레벨 '+(l+1)+'</span>'+
         '<span class="lv-max">'+lv.name+'</span>'+
-        '<span class="lv-dots" aria-hidden="true">'+dots+'<em>최대 '+lv.maxTake+'개씩</em></span>'+
+        '<span class="lv-take">최대 '+lv.maxTake+'개씩</span>'+
         '<span class="lv-range">돌 '+lv.start+'개 → '+(lv.start+9)+'개</span>'+
         '<span class="lv-bar"><i style="width:'+(done*10)+'%"></i></span>'+
         '<span class="lv-prog">'+(unlocked?done+" / 10 깼어요":"앞 레벨을 다 깨면 열려요")+'</span>';
