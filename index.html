@@ -62,6 +62,17 @@
   /* ===== 홈 ===== */
   .home-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .top-btns{display:flex;gap:8px;flex:0 0 auto}
+  .nav-left{display:flex;gap:8px;flex:0 0 auto}
+  /* 메인 화면으로 나가는 버튼: 주황색으로 눈에 띄게 */
+  .pill-btn.main-btn{display:inline-flex;align-items:center;gap:6px;color:#fff8e8;
+    background:linear-gradient(180deg,#eda83e,#c95f10);border-color:rgba(253,243,218,.9);
+    box-shadow:0 4px 0 #8a3f08,0 8px 14px rgba(10,8,20,.45)}
+  .pill-btn.main-btn:active{box-shadow:0 1px 0 #8a3f08}
+  .pill-btn.main-btn svg{flex:0 0 auto}
+  .icon-btn.main-icon{color:#fff8e8;background:linear-gradient(180deg,#eda83e,#c95f10);
+    border-color:rgba(253,243,218,.9);box-shadow:0 4px 0 #8a3f08,0 8px 14px rgba(10,8,20,.45)}
+  .icon-btn.main-icon:active{box-shadow:0 1px 0 #8a3f08}
+  .home-title-block{margin-top:9px}
   .icon-btn:disabled{opacity:.45;cursor:not-allowed}
   .stats{display:flex;gap:8px;margin:12px 0 10px}
   .stat{flex:1;border-radius:16px;padding:8px 6px;text-align:center;
@@ -146,8 +157,8 @@
   .lv-done{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
     background:linear-gradient(180deg,#7fb84a,#4e7d26);color:#fff;font-weight:900;border:2px solid #fdf3da;z-index:2;
     box-shadow:0 3px 8px rgba(8,6,18,.5)}
-  .stages-top{display:flex;align-items:center;gap:8px}
-  .stages-title{flex:1;text-align:center}
+  .stages-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stages-title{text-align:center;margin-top:7px}
   .stages-title .t{font-family:"Jua",sans-serif;font-size:24px;white-space:nowrap;line-height:1.1;color:var(--cream);
     text-shadow:0 1px 3px rgba(8,6,18,.9),0 0 14px rgba(242,176,74,.4)}
   .stages-title .s{font-size:12.5px;color:var(--cream-dim);font-weight:700;text-shadow:0 1px 3px rgba(8,6,18,.9)}
@@ -156,17 +167,17 @@
   .stage-info b{color:#3d2a16}
 
   /* ===== 게임 ===== */
-  .game-top{display:flex;align-items:center;gap:6px}
-  .game-top .pill-btn.icon-pill{min-width:42px}
+  .game-top{display:flex;align-items:center;gap:5px}
+  .game-top .pill-btn.icon-pill{min-width:38px}
   .pill-btn{min-height:42px;padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:900;color:#5a3c14;
     background:linear-gradient(180deg,#fdf3da,#eed9a8);
     border:2px solid #a87f3e;box-shadow:0 4px 0 #7d5a24,0 8px 12px rgba(10,8,20,.45)}
   .pill-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7d5a24}
   .pill-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  .stage-label{flex:1;min-width:0;text-align:center;font-family:"Jua",sans-serif;font-size:20px;color:var(--cream);white-space:nowrap;
+  .stage-label{flex:1;min-width:0;text-align:center;font-family:"Jua",sans-serif;font-size:17px;color:var(--cream);white-space:nowrap;
     text-shadow:0 1px 3px rgba(8,6,18,.9),0 0 14px rgba(242,176,74,.4)}
   .pill-btn.icon-pill{min-width:46px;padding:7px 0;text-align:center;font-size:18px;font-weight:900}
-  .stage-label small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;color:var(--cream-dim);font-weight:700;
+  .stage-label small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:10px;color:var(--cream-dim);font-weight:700;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 캐릭터 (한복 3D 이미지, 포즈 교체 + 모션) */
   .char-wrap{position:relative;flex:0 0 auto;width:56px;height:84px;display:grid;place-items:end center}
@@ -404,6 +415,7 @@
   .pick-badge.cpu-badge{background:linear-gradient(180deg,#8a8fa8,#5a5f78)}
   .char-pick-btn .pick-badge.show{display:block}
   .first-btn:hover .char-wrap img{animation:char-bob .5s ease-in-out infinite alternate}
+  .modal .cancel-row{display:flex;justify-content:center;gap:4px}
   .modal .cancel{margin-top:13px;color:#9a6a2c;font-size:14px;font-weight:700;min-height:40px;padding:8px 16px;text-decoration:underline}
   .result-char{display:flex;justify-content:center}
   .result-char .char-wrap{width:92px;height:136px}
@@ -547,14 +559,15 @@
   <!-- ===== 홈 / 레벨 고르기 ===== -->
   <section class="screen active" id="screen-home">
     <div class="home-top">
-      <div>
-        <h1 class="game-title">마지막 돌 줍기</h1>
-        <p class="tagline">번갈아 돌을 주워요. <b>마지막 돌을 주우면 져요!</b></p>
-      </div>
+      <button class="pill-btn main-btn" id="mainBtnHome" aria-label="메인 화면으로 나가기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2V21h-6.2v-5.6H9.2V21H3z" fill="currentColor"/></svg>메인</button>
       <div class="top-btns">
         <button class="icon-btn" id="settingsBtnHome" aria-label="설정: 내 캐릭터 바꾸기"></button>
         <button class="icon-btn" id="soundBtnHome" aria-label="소리 켜기/끄기"></button>
       </div>
+    </div>
+    <div class="home-title-block">
+      <h1 class="game-title">마지막 돌 줍기</h1>
+      <p class="tagline">번갈아 돌을 주워요. <b>마지막 돌을 주우면 져요!</b></p>
     </div>
 
     <div class="stats">
@@ -583,11 +596,16 @@
   <!-- ===== 스테이지 지도 ===== -->
   <section class="screen" id="screen-stages">
     <div class="stages-top">
-      <button class="pill-btn" id="levelsBackBtn">← 레벨</button>
-      <div class="stages-title"><div class="t" id="stagesTitle">레벨 1</div><div class="s" id="stagesSub">한 번에 최대 2개</div></div>
-      <button class="icon-btn" id="settingsBtnStage" aria-label="설정: 내 캐릭터 바꾸기" style="width:42px;height:42px"></button>
-      <button class="icon-btn" id="soundBtnStage" aria-label="소리 켜기/끄기" style="width:42px;height:42px"></button>
+      <div class="nav-left">
+        <button class="pill-btn" id="levelsBackBtn" aria-label="레벨 선택으로 나가기">← 레벨</button>
+        <button class="pill-btn main-btn" id="mainBtnStage" aria-label="메인 화면으로 나가기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2V21h-6.2v-5.6H9.2V21H3z" fill="currentColor"/></svg>메인</button>
+      </div>
+      <div class="top-btns">
+        <button class="icon-btn" id="settingsBtnStage" aria-label="설정: 내 캐릭터 바꾸기" style="width:42px;height:42px"></button>
+        <button class="icon-btn" id="soundBtnStage" aria-label="소리 켜기/끄기" style="width:42px;height:42px"></button>
+      </div>
     </div>
+    <div class="stages-title"><div class="t" id="stagesTitle">레벨 1</div><div class="s" id="stagesSub">한 번에 최대 2개</div></div>
     <div class="stage-info" id="stageInfo"></div>
     <div class="stage-head">
       <h2>달밤 돌길 지도</h2>
@@ -602,6 +620,7 @@
   <!-- ===== 게임 ===== -->
   <section class="screen" id="screen-game">
     <div class="game-top">
+      <button class="icon-btn main-icon" id="mainBtnGame" aria-label="메인 화면으로 나가기" style="width:38px;height:38px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 3l9 8.2V21h-6.2v-5.6H9.2V21H3z" fill="currentColor"/></svg></button>
       <button class="pill-btn icon-pill" id="backBtn" aria-label="스테이지 지도로">←</button>
       <div class="stage-label"><span id="stageTitle">스테이지 1</span><small id="stageSub">돌 4개로 시작</small></div>
       <button class="pill-btn icon-pill" id="restartBtn" aria-label="다시 하기">↻</button>
@@ -684,7 +703,7 @@
       <button class="first-btn me" id="firstMe"><span class="char-wrap" data-char="player"></span>내가 먼저 · 흑돌</button>
       <button class="first-btn cpu" id="firstCpu"><span class="char-wrap" data-char="cpu"></span>컴퓨터 먼저 · 백돌</button>
     </div>
-    <button class="cancel" id="firstCancel">돌아가기</button>
+    <div class="cancel-row"><button class="cancel" id="firstCancel">돌아가기</button><button class="cancel" id="firstMain">메인으로</button></div>
   </div>
 </div>
 
@@ -697,7 +716,8 @@
     <div class="score-gain" id="scoreGain"></div>
     <div class="modal-btns">
       <button class="big-btn" id="resultPrimary">다음 스테이지 →</button>
-      <button class="big-btn secondary" id="resultSecondary">스테이지 선택 (메인)</button>
+      <button class="big-btn secondary" id="resultSecondary">스테이지 선택</button>
+      <button class="big-btn secondary" id="resultMain">메인으로</button>
     </div>
   </div>
 </div>
@@ -1180,6 +1200,24 @@
     clearCharActs();
     renderStages(l);showScreen("stages");
   }
+  /* 메인 화면(인트로)으로 나가기: 어느 화면에서든 홈 버튼으로 바로 간다.
+     다시 게임 시작을 누르면 레벨 선택부터 다시 시작한다. */
+  function goMain(){
+    clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);busy=false;
+    $("resultOverlay").classList.remove("open");
+    $("firstOverlay").classList.remove("open");
+    $("charOverlay").classList.remove("open");
+    clearCharActs();
+    renderHome();showScreen("home");
+    introDone=false;
+    $("intro").style.display="";
+    $("intro").classList.remove("hide");
+    document.body.classList.remove("started");
+  }
+  ["mainBtnHome","mainBtnStage","mainBtnGame","firstMain","resultMain"].forEach(function(id){
+    $(id).addEventListener("click",function(){clickSound();goMain();});
+  });
+  /* 스테이지 선택에서 나가면 레벨 선택으로 간다 */
   $("levelsBackBtn").addEventListener("click",function(){clickSound();goHome();});
   function askFirst(l,si,cancelTo){
     pendingLevel=l;pendingStage=si;currentLevel=l;firstCancelTo=cancelTo||"stages";
@@ -1304,6 +1342,7 @@
     $("backBtn").disabled=busy;
     $("restartBtn").disabled=busy;
     $("settingsBtnGame").disabled=busy;
+    $("mainBtnGame").disabled=busy;
     $("lastWarn").textContent=busy?"":(
       (remaining===1&&turn==="player")?"돌이 1개 남았어요… 마지막 돌을 주워야 해요":
       (remaining===1&&turn==="cpu")?"컴퓨터에게 마지막 돌이 남았어요!":"");
@@ -1585,7 +1624,7 @@
       secondary.textContent="스테이지 선택";
       resultSecondaryAction=function(){goStages(levelIdx);};
     }else if(playerWon){
-      primary.textContent="레벨 선택 (메인)";
+      primary.textContent="레벨 선택";
       resultPrimaryAction=function(){goHome();};
       secondary.textContent="다시 하기";
       resultSecondaryAction=function(){askFirst(levelIdx,stageIdx,"stages");};
