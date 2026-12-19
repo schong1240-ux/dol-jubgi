@@ -177,7 +177,7 @@
     text-shadow:0 1px 3px rgba(8,6,18,.9),0 0 14px rgba(242,176,74,.4)}
   .pill-btn.icon-pill{min-width:46px;padding:7px 0;text-align:center;font-size:18px;font-weight:900}
   .stage-label small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;color:var(--cream-dim);font-weight:700}
-  .versus{display:flex;gap:10px;margin:11px 0 2px}
+  .versus{display:flex;gap:10px;margin:8px 0 2px}
   .fighter{flex:1;display:flex;align-items:center;gap:9px;padding:5px 12px 3px;border-radius:20px;
     background:var(--hanji);border:2.5px solid var(--hanji-line);
     box-shadow:0 6px 14px rgba(10,8,20,.42);
@@ -219,25 +219,35 @@
 
   .field-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
   .remaining{text-align:center;margin-bottom:0}
-  .remaining .n{font-family:"Jua",sans-serif;font-size:clamp(42px,11vw,56px);line-height:1;color:var(--cream);
+  .remaining .n{font-family:"Jua",sans-serif;font-size:clamp(36px,10vw,44px);line-height:1;color:var(--cream);
     text-shadow:0 2px 0 rgba(90,50,10,.85),0 0 24px rgba(242,176,74,.6),0 6px 16px rgba(8,6,18,.7)}
   .remaining .k{font-size:12px;color:var(--cream-dim);letter-spacing:3px;font-weight:900;
     text-shadow:0 1px 3px rgba(8,6,18,.9)}
-  /* 바둑판: 노란 비자나무 판, 검은 격자줄, 화점, 돌은 교차점 위에 */
-  .ground{position:relative;margin:8px 2px 0;height:min(330px,42dvh,92vw);border-radius:7px;
+  /* 바둑판: 가로 9줄 × 세로 9줄 정사각형, 화점 5곳, 돌은 교차점 위에.
+     모서리가 둥근 나무 판에 옆면 두께와 그림자를 줬다.
+     너비는 화면 너비와 남은 높이 중 작은 쪽에 맞춰 한 화면에 잘리지 않게 한다. */
+  .ground{position:relative;margin:6px auto 13px;aspect-ratio:1/1;
+    width:min(100%,max(170px,calc(100dvh - 413px)));border-radius:20px;
     container-type:size;
     background:
-      repeating-linear-gradient(94deg,rgba(170,116,44,.14) 0 4px,transparent 4px 11px),
-      repeating-linear-gradient(88deg,rgba(255,240,200,.20) 0 2px,transparent 2px 17px),
-      linear-gradient(180deg,#eec987 0%,#e5ba6d 52%,#d9a856 100%);
-    border:5px solid #8a5a20;
-    box-shadow:inset 0 2px 0 rgba(255,244,210,.85),inset 0 -8px 16px rgba(140,90,26,.35),
-      0 9px 0 #5d3a12,0 22px 34px rgba(8,6,18,.6)}
-  .board-grid{position:absolute;inset:24px 22px;width:calc(100% - 44px);height:calc(100% - 48px)}
-  .stones{position:absolute;inset:24px 22px;z-index:2}
-  /* 바둑돌: 검은 돌 · 흰 돌 */
+      radial-gradient(120% 90% at 50% 0%,rgba(255,246,214,.5),transparent 55%),
+      repeating-linear-gradient(94deg,rgba(170,116,44,.13) 0 4px,transparent 4px 11px),
+      repeating-linear-gradient(88deg,rgba(255,240,200,.18) 0 2px,transparent 2px 17px),
+      linear-gradient(180deg,#f0cd8a 0%,#e7bc6f 52%,#dca959 100%);
+    border:3px solid #7c4f1c;
+    box-shadow:inset 0 2px 0 rgba(255,246,218,.9),inset 0 -10px 18px rgba(140,90,26,.32),
+      inset 6px 0 14px rgba(140,90,26,.16),inset -6px 0 14px rgba(140,90,26,.16),
+      0 6px 0 #8a5a20,0 12px 0 #5d3a12,0 26px 36px rgba(8,6,18,.62)}
+  /* 판 가장자리 안쪽 테두리선 */
+  .ground::before{content:"";position:absolute;inset:9px;border-radius:13px;pointer-events:none;
+    border:1.5px solid rgba(122,79,28,.4);
+    box-shadow:inset 0 1px 0 rgba(255,246,218,.55)}
+  /* 격자 영역: 판 가장자리 여백을 사방 똑같이 둬서 가로·세로 칸 간격이 같아진다 */
+  .board-grid{position:absolute;inset:7.5%;width:85%;height:85%}
+  .stones{position:absolute;inset:7.5%;z-index:2}
+  /* 바둑돌: 검은 돌 · 흰 돌 (너비는 JS가 교차점 간격에 맞춰 지정) */
   .stone{position:absolute;border-radius:50%;aspect-ratio:1;
-    width:min(calc(var(--sx,1)*10.4cqw),calc(var(--sy,1)*13.2cqh),60px);
+    width:15%;
     transform:translate(-50%,-50%)}
   .stone.black{
     background:
@@ -262,12 +272,12 @@
   .spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:7;
     animation:spark-fly .6s ease-out forwards}
   @keyframes spark-fly{to{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
-  .message{min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center;
+  .message{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:16.5px;font-weight:900;line-height:1.4;padding:7px 8px 2px;color:var(--cream);
     text-shadow:0 1px 3px rgba(8,6,18,.95),0 0 14px rgba(8,6,18,.6)}
   .message .sub{display:block;font-size:12.5px;font-weight:700;color:var(--cream-dim)}
   .take-row{display:flex;gap:10px;margin-top:4px}
-  .take-btn{position:relative;overflow:hidden;flex:1;min-height:80px;border-radius:22px;padding:10px 4px 8px;color:#fff8e8;
+  .take-btn{position:relative;overflow:hidden;flex:1;min-height:76px;border-radius:22px;padding:10px 4px 8px;color:#fff8e8;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
     border:2.5px solid rgba(253,243,218,.85);
     transition:transform .1s,opacity .2s,filter .2s}
@@ -367,15 +377,16 @@
     font-size:30px;color:#ffc46a;text-shadow:0 2px 0 rgba(90,50,10,.9),0 0 18px rgba(242,176,74,.7);
     animation:vs-pop .6s cubic-bezier(.2,1.6,.4,1) both 1.05s}
   @keyframes vs-pop{from{transform:translateX(-50%) scale(0) rotate(-30deg)}to{transform:translateX(-50%) scale(1) rotate(-6deg)}}
-  .intro-ground{position:absolute;left:27%;right:27%;bottom:0;height:124px;border-radius:6px;
+  /* 인트로 미니 바둑판도 9줄 × 9줄 정사각형, 둥근 모서리·두께 */
+  .intro-ground{position:absolute;left:50%;margin-left:-66px;bottom:6px;width:132px;height:132px;border-radius:14px;
     background:
       radial-gradient(circle at 50% 50%,rgba(43,29,12,.9) 0 3px,transparent 4px),
-      repeating-linear-gradient(90deg,rgba(43,29,12,.88) 0 1.6px,transparent 1.6px 21px),
-      repeating-linear-gradient(0deg,rgba(43,29,12,.88) 0 1.6px,transparent 1.6px 20px),
-      linear-gradient(180deg,#eec987,#e5ba6d 60%,#d9a856);
+      repeating-linear-gradient(90deg,rgba(43,29,12,.85) 0 1.4px,transparent 1.4px 14px),
+      repeating-linear-gradient(0deg,rgba(43,29,12,.85) 0 1.4px,transparent 1.4px 14px),
+      linear-gradient(180deg,#f0cd8a,#e7bc6f 60%,#dca959);
     background-position:0 0,10px 0,0 10px,0 0;
-    border:6px solid #8a5a20;
-    box-shadow:0 8px 0 #5d3a12,0 18px 28px rgba(8,6,18,.6),inset 0 2px 0 rgba(255,244,210,.85)}
+    border:3px solid #7c4f1c;
+    box-shadow:0 5px 0 #8a5a20,0 10px 0 #5d3a12,0 20px 30px rgba(8,6,18,.6),inset 0 2px 0 rgba(255,246,218,.9)}
   .start-btn{position:relative;overflow:hidden;margin-top:14px;min-width:min(300px,84vw);min-height:68px;border-radius:999px;
     font-family:"Jua",sans-serif;font-size:27px;color:#fff8e8;letter-spacing:1px;
     text-shadow:0 2px 3px rgba(60,30,5,.5);border:3px solid rgba(253,243,218,.9);
@@ -393,9 +404,9 @@
     text-shadow:0 1px 4px rgba(8,6,18,.95);animation:rise-in .7s ease both 1.3s}
 
   @media (max-height:680px){
-    .ground{height:min(270px,42dvh,92vw)}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
+    .ground{width:min(100%,max(170px,calc(100dvh - 378px)))}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
     .rule-card{font-size:12.5px;padding:8px 13px}
-    .message{min-height:42px;font-size:15px}.intro-stage{height:190px}
+    .message{min-height:40px;font-size:15px}.intro-stage{height:190px}
     .intro-char .char-wrap{width:86px;height:128px}
     .intro-title{font-size:clamp(44px,13vw,60px)}.start-btn{min-height:58px;font-size:24px}
     .stage-node .orb{width:46px;height:46px;font-size:20px}.stage-node.final .orb{width:54px;height:54px}
@@ -509,7 +520,7 @@
 
     <div class="field-wrap">
       <div class="remaining"><div class="n" id="remainNum">4</div><div class="k">남은 돌</div></div>
-      <div class="ground" id="ground"><svg class="board-grid" id="boardGrid" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"></svg><div class="stones" id="stones"></div></div>
+      <div class="ground" id="ground" role="img" aria-label="가로 아홉 줄 세로 아홉 줄 바둑판"><svg class="board-grid" id="boardGrid" viewBox="0 0 800 800" aria-hidden="true"></svg><div class="stones" id="stones"></div></div>
     </div>
 
     <div class="message" id="message" aria-live="polite"></div>
@@ -1009,15 +1020,18 @@
   }
 
   function seedRand(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
-  /* 바둑판 격자: 세로 9줄 · 가로 7줄, 화점 표시 */
+  /* 바둑판 격자: 가로 9줄 × 세로 9줄 (교차점 9×9, 칸 간격 동일).
+     화점은 9줄 바둑판 위치인 (3,3)(3,7)(5,5)(7,3)(7,7),
+     0부터 세면 (2,2)(2,6)(4,4)(6,2)(6,6) 교차점이다. */
   (function drawBoardGrid(){
     var svg=$("boardGrid"),h="";
-    for(var i=0;i<9;i++)h+='<line x1="'+(i*100)+'" y1="0" x2="'+(i*100)+'" y2="600"/>';
-    for(var j=0;j<7;j++)h+='<line x1="0" y1="'+(j*100)+'" x2="800" y2="'+(j*100)+'"/>';
-    svg.innerHTML='<g stroke="#2b1d0c" stroke-width="1.7" vector-effect="non-scaling-stroke">'+h+'</g>'+
-      '<rect x="0" y="0" width="800" height="600" fill="none" stroke="#2b1d0c" stroke-width="3" vector-effect="non-scaling-stroke"/>'+
-      '<g fill="#2b1d0c">'+[[2,2],[6,2],[4,3],[2,4],[6,4]].map(function(pt){
-        return '<ellipse cx="'+(pt[0]*100)+'" cy="'+(pt[1]*100)+'" rx="11" ry="10"/>';}).join("")+'</g>';
+    for(var i=0;i<9;i++)h+='<line x1="'+(i*100)+'" y1="0" x2="'+(i*100)+'" y2="800"/>';
+    for(var j=0;j<9;j++)h+='<line x1="0" y1="'+(j*100)+'" x2="800" y2="'+(j*100)+'"/>';
+    var hoshi=[[2,2],[2,6],[4,4],[6,2],[6,6]].map(function(pt){
+      return '<circle cx="'+(pt[0]*100)+'" cy="'+(pt[1]*100)+'" r="11"/>';}).join("");
+    svg.innerHTML='<g stroke="#2b1d0c" stroke-width="1.6" vector-effect="non-scaling-stroke">'+h+'</g>'+
+      '<rect x="0" y="0" width="800" height="800" fill="none" stroke="#2b1d0c" stroke-width="3" vector-effect="non-scaling-stroke"/>'+
+      '<g fill="#2b1d0c">'+hoshi+'</g>';
   })();
   function buildStones(count){
     var box=$("stones");box.innerHTML="";
@@ -1028,19 +1042,22 @@
     for(var j=colors.length-1;j>0;j--){
       var k=Math.floor(rnd()*(j+1)),tmp=colors[j];colors[j]=colors[k];colors[k]=tmp;
     }
-    var perRow=count<=6?count:count<=10?5:count<=15?6:7;
+    /* 9×9 교차점(0~8) 위에, 판 가운데(4,4)를 중심으로 두 칸씩 띄워 놓는다.
+       좌표는 모두 정수 교차점이라 돌 중심이 격자 교차점과 정확히 맞는다. */
+    var perRow=count<=6?3:count<=16?4:5;
     var rows=Math.ceil(count/perRow);
-    var stepX=perRow<=5?2:1, stepY=rows<=3?2:1;
+    var step=2;
+    var stonePct=(1.38/8*100).toFixed(2)+"%"; /* 돌 지름 = 칸 간격의 1.38배 */
     var base=Math.floor(count/rows), rem=count%rows, idx=0;
+    var startY=4-(rows-1)*step/2;
     for(var r=0;r<rows;r++){
       var n=base+(r<rem?1:0);
-      var startX=Math.round((8-(n-1)*stepX)/2), y=Math.round((6-(rows-1)*stepY)/2)+r*stepY;
+      var startX=4-(n-1)*step/2, y=startY+r*step;
       for(var c=0;c<n;c++,idx++){
         var d=document.createElement("div");d.className="stone "+colors[idx];
-        d.style.left=((startX+c*stepX)/8*100)+"%";
-        d.style.top=(y/6*100)+"%";
-        d.style.setProperty("--sx",stepX);
-        d.style.setProperty("--sy",stepY);
+        d.style.left=((startX+c*step)/8*100)+"%";
+        d.style.top=(y/8*100)+"%";
+        d.style.width=stonePct;
         box.appendChild(d);
       }
     }
