@@ -964,7 +964,13 @@
       actx=new (window.AudioContext||window.webkitAudioContext)();
       master=actx.createGain();master.gain.value=.85;master.connect(actx.destination);
       musicGain=actx.createGain();musicGain.gain.value=.55;musicGain.connect(master);
-      sfxGain=actx.createGain();sfxGain.gain.value=.9;sfxGain.connect(master);
+      /* 효과음만 압축기를 거쳐 크게 울려도 찢어지지 않게 한다.
+         배경음악 경로는 그대로라 저음 다섯 악기 소리는 변하지 않는다. */
+      sfxGain=actx.createGain();sfxGain.gain.value=.95;
+      var sfxComp=actx.createDynamicsCompressor();
+      sfxComp.threshold.value=-8;sfxComp.knee.value=14;sfxComp.ratio.value=4;
+      sfxComp.attack.value=.003;sfxComp.release.value=.18;
+      sfxGain.connect(sfxComp);sfxComp.connect(master);
       return true;
     }catch(e){return false;}
   }
@@ -1128,14 +1134,75 @@
   }
   function popSound(i){tone(262+i*44,i*.09,.2,"sine",.24);tone(392+i*66,i*.09,.14,"triangle",.08);}
   function clickSound(){tone(330,0,.1,"sine",.16);}
-  /* 짧은 승패 효과음만 넣는다. 긴 결과 음악은 없고 배경음악은 그대로 이어진다.
-     tone()이 소리 토글을 확인하므로 끄면 효과음도 나오지 않는다. */
+  /* 짧고 강한 승패 효과음만 넣는다. 긴 결과 음악은 없고 배경음악은 그대로 이어진다.
+     북소리 + 겹친 음으로 배경음악 위에서도 또렷하게 들리게 하고,
+     고음 띠띠 소리는 쓰지 않는다. 소리 토글을 끄면 둘 다 나오지 않는다. */
+  function sfxDrum(delay,vol,hi,lo,dur){
+    var t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();
+    o.type="sine";
+    o.frequency.setValueAtTime(hi,t);
+    o.frequency.exponentialRampToValueAtTime(lo,t+dur*.55);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.05);
+  }
+  function sfxNoise(delay,dur,vol,cutoff){
+    var t=actx.currentTime+delay,src=actx.createBufferSource();src.buffer=noiseBuf();
+    var f=actx.createBiquadFilter(),g=actx.createGain();
+    f.type="lowpass";f.frequency.value=cutoff;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.01);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    src.connect(f);f.connect(g);g.connect(sfxGain);
+    src.start(t);src.stop(t+dur+.05);
+  }
+  /* 음높이가 미끄러져 내려가는 소리 (패배 마지막 음) */
+  function sfxBend(from,to,delay,dur,vol){
+    var t=actx.currentTime+delay;
+    [["triangle",1,vol,1100],["sine",.5,vol*.55,700]].forEach(function(p){
+      var o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();
+      o.type=p[0];
+      o.frequency.setValueAtTime(from*p[1],t);
+      o.frequency.exponentialRampToValueAtTime(to*p[1],t+dur*.8);
+      f.type="lowpass";f.frequency.value=p[3];
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(p[2],t+.04);
+      g.gain.setValueAtTime(p[2],t+dur*.55);
+      g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.connect(f);f.connect(g);g.connect(sfxGain);
+      o.start(t);o.stop(t+dur+.05);
+    });
+  }
   function winSound(){
-    [523,659,784].forEach(function(f,i){tone(f,i*.09,.28,"sine",.2);tone(f/2,i*.09,.28,"triangle",.07);});
-    tone(1047,.27,.42,"sine",.16);
+    if(!save.sound||!ensureAudio())return;
+    /* 북 덩-덩 위에 올라가는 음, 마지막에 북 쿵 + 화음으로 쾅 */
+    sfxDrum(0,.55,150,55,.38);sfxNoise(0,.26,.16,1600);
+    sfxDrum(.22,.34,140,58,.3);
+    [523,587,659,784].forEach(function(f,i){
+      var d=i*.11,t=actx.currentTime+d;
+      voice(f,t,.34,"sine",.34,sfxGain);
+      voice(f,t,.3,"triangle",.18,sfxGain,2200);
+      voice(f/2,t,.34,"triangle",.15,sfxGain,900);
+    });
+    var t=actx.currentTime+.48;
+    sfxDrum(.48,.62,165,52,.52);sfxNoise(.48,.42,.18,1800);
+    [[392,.3],[494,.24],[587,.26],[784,.34]].forEach(function(p){
+      voice(p[0],t,.85,"sine",p[1],sfxGain);
+      voice(p[0],t,.7,"triangle",p[1]*.5,sfxGain,2000);
+    });
   }
   function loseSound(){
-    [330,262,196].forEach(function(f,i){tone(f,i*.16,.34,"sine",.17);tone(f/2,i*.16,.34,"triangle",.06);});
+    if(!save.sound||!ensureAudio())return;
+    /* 낮은 북 쿵 위에 내려가는 음, 마지막은 미끄러지며 쿵 */
+    sfxDrum(0,.6,115,42,.55);sfxNoise(0,.35,.2,520);
+    [392,330,262].forEach(function(f,i){
+      var d=i*.19,t=actx.currentTime+d;
+      voice(f,t,.44,"sine",.34,sfxGain);
+      voice(f,t,.4,"triangle",.2,sfxGain,1100);
+      voice(f/2,t,.44,"sine",.17,sfxGain,600);
+    });
+    sfxDrum(.57,.6,105,38,.68);sfxNoise(.57,.48,.19,420);
+    sfxBend(233,147,.57,.78,.36);
   }
   var SPEAKER_ON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#5a3c14"/><path d="M16 9q2 3 0 6M18.5 6.5q3.5 5.5 0 11" stroke="#b45f06" stroke-width="2" stroke-linecap="round"/></svg>';
   var SPEAKER_OFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="rgba(90,60,20,.45)"/><path d="M16 9l6 6M22 9l-6 6" stroke="#c2431d" stroke-width="2.2" stroke-linecap="round"/></svg>';
