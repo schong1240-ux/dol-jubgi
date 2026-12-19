@@ -479,6 +479,11 @@
   .char-face+.char-face{margin-left:-10px}
   /* 전신 그림에서 얼굴 부분만 크게 보이게 확대해 자른다 */
   .char-face img{width:46px;height:74px;max-width:none;margin-left:-8px;margin-top:-4px;pointer-events:none}
+  /* 여자 캐릭터는 얼굴이 그림 오른쪽에 있어 왼쪽으로 조금 더 민다 */
+  .char-face[data-face="female"] img{margin-left:-10px;margin-top:-5px}
+  /* 세 번째(네모 안경) 캐릭터는 머리가 그림 아래쪽에서 시작해 위로 올려야
+     얼굴 전체가 원 안에 들어간다 */
+  .char-face[data-face="photo"] img{margin-left:-9px;margin-top:-11px}
   .char-face.mine{border-color:#e07b1e;box-shadow:0 0 0 2px rgba(242,176,74,.85),0 2px 5px rgba(10,8,20,.4);z-index:1}
   .intro-kicker{font-family:"Jua",sans-serif;font-size:16px;color:#ffc46a;letter-spacing:4px;
     text-shadow:0 1px 3px rgba(8,6,18,.9),0 0 16px rgba(242,176,74,.55);animation:rise-in .7s ease both}
