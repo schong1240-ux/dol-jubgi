@@ -119,11 +119,6 @@
     background:linear-gradient(180deg,#7fb84a,#4e7d26);color:#fff;font-size:13px;font-weight:900;
     display:grid;place-items:center;border:2px solid #fdf3da;box-shadow:0 3px 8px rgba(8,6,18,.5)}
   .stage-node.white-stone .orb{color:#5a3c14;text-shadow:none}
-  .stage-node.locked{cursor:not-allowed}
-  .stage-node.locked .orb{background:radial-gradient(ellipse 60% 42% at 32% 22%,rgba(255,255,255,.3),transparent 70%),
-    linear-gradient(160deg,#6a6f8c,#454a66);border-color:rgba(253,243,218,.5);box-shadow:0 5px 0 rgba(20,12,30,.5);
-    color:rgba(253,243,218,.85);font-size:19px}
-  .stage-node.locked .cnt{color:rgba(253,243,218,.7)}
   .stage-node.next .orb{animation:node-bounce .75s ease-in-out infinite alternate}
   .stage-node.next .orb::before,.stage-node.next .orb::after{content:"";position:absolute;inset:-7px;border-radius:50%;
     border:3px solid rgba(255,196,106,.95);animation:ring-pulse 1.5s ease-out infinite}
@@ -143,16 +138,13 @@
     border:2.5px solid rgba(253,243,218,.75);
     box-shadow:0 6px 0 rgba(20,12,30,.55),0 14px 24px rgba(8,6,18,.5);
     transition:transform .12s}
-  .level-card:active:not(:disabled){transform:translateY(4px)}
+  .level-card:active{transform:translateY(4px)}
   .level-card .lv-name{font-family:"Jua",sans-serif;font-size:23px;line-height:1.1;white-space:nowrap;text-shadow:0 2px 2px rgba(20,12,30,.5)}
   .level-card .lv-max{font-weight:900;font-size:14px;line-height:1.25;white-space:nowrap;text-shadow:0 1px 3px rgba(20,12,30,.55)}
   .lv-bar{height:8px;border-radius:99px;background:rgba(20,12,30,.45);overflow:hidden;margin-top:6px;flex:0 0 auto;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
   .lv-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe9a8,#f2b04a);transition:width .4s}
   .lv-prog{font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap;letter-spacing:-.3px;color:rgba(255,248,232,.97);margin-top:3px;text-shadow:0 1px 3px rgba(20,12,30,.55)}
-  .level-card.locked{filter:grayscale(.55) brightness(.78);cursor:not-allowed}
-  .lv-lock{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-    background:rgba(20,16,44,.55);border:1.5px solid rgba(253,243,218,.6);z-index:2}
   .lv-done{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
     background:linear-gradient(180deg,#7fb84a,#4e7d26);color:#fff;font-weight:900;border:2px solid #fdf3da;z-index:2;
     box-shadow:0 3px 8px rgba(8,6,18,.5)}
@@ -1220,37 +1212,32 @@
   var PINE='<svg width="54" height="48" viewBox="0 0 54 48" aria-hidden="true"><path d="M27 48q-2-16 2-26" stroke="#4a2c0e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 26q-16-3-24 4M29 20q14-7 23-2M28 15q-11-8-20-6" stroke="#4a2c0e" stroke-width="3.5" fill="none" stroke-linecap="round"/><g fill="#2e5c3e"><ellipse cx="7" cy="30" rx="13" ry="6"/><ellipse cx="48" cy="17" rx="13" ry="6"/><ellipse cx="12" cy="9" rx="12" ry="5.5"/><ellipse cx="32" cy="6" rx="14" ry="6"/></g><g fill="#3f7a52" opacity=".85"><ellipse cx="12" cy="27" rx="8" ry="3.6"/><ellipse cx="44" cy="14" rx="8" ry="3.6"/><ellipse cx="32" cy="3.6" rx="9" ry="3.4"/></g></svg>';
   function stageKey(l,si){return l+"-"+si;}
   function isCleared(l,si){return save.cleared.indexOf(stageKey(l,si))>=0;}
-  function isLevelUnlocked(l){return l===0||isCleared(l-1,STAGES_PER_LEVEL-1);}
-  function isStageUnlocked(l,si){
-    if(!isLevelUnlocked(l))return false;
-    return si===0||isCleared(l,si-1)||isCleared(l,si);
-  }
+  /* 레벨 1~6과 모든 스테이지는 처음부터 자유롭게 고를 수 있다.
+     깼는지 여부(체크·깬 개수·진행 막대)만 표시로 남긴다. */
   function levelClearedCount(l){
     var n=0;for(var i=0;i<STAGES_PER_LEVEL;i++)if(isCleared(l,i))n++;return n;
   }
-  var LOCK_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#fff" stroke-width="2.4"/></svg>';
   function renderHome(){
     $("statScore").textContent=totalScore();
     $("statWin").textContent=save.wins;
     $("statClear").textContent=save.cleared.length+"/"+(LEVELS.length*STAGES_PER_LEVEL);
     var grid=$("levelGrid");grid.innerHTML="";
     LEVELS.forEach(function(lv,l){
-      var unlocked=isLevelUnlocked(l),done=levelClearedCount(l);
+      var done=levelClearedCount(l);
       var b=document.createElement("button");
-      b.className="level-card"+(unlocked?"":" locked");
+      b.className="level-card";
       b.style.setProperty("--c1",lv.c1);b.style.setProperty("--c2",lv.c2);b.style.setProperty("--glow",lv.glow);
-      b.disabled=!unlocked;
       b.setAttribute("aria-label","레벨 "+(l+1)+" "+lv.name+
         (lv.once?", 1부터 6까지 각 숫자를 한 번씩만 쓸 수 있어요":", 한 번에 최대 "+lv.maxTake+"개")+
         ", 돌 "+lv.start+"개부터 "+(lv.start+9)+"개까지"+
-        (unlocked?", "+done+"스테이지 깼어요":", 잠김. 앞 레벨을 다 깨면 열려요"));
+        ", "+done+"스테이지 깼어요");
       b.innerHTML=
-        (unlocked?(done===STAGES_PER_LEVEL?'<span class="lv-done">✓</span>':""):'<span class="lv-lock">'+LOCK_SVG+'</span>')+
+        (done===STAGES_PER_LEVEL?'<span class="lv-done">✓</span>':"")+
         '<span class="lv-name">레벨 '+(l+1)+'</span>'+
         '<span class="lv-max">'+lv.name+'</span>'+
         '<span class="lv-bar"><i style="width:'+(done*10)+'%"></i></span>'+
-        '<span class="lv-prog">'+(unlocked?done+" / 10 깼어요":"앞 레벨을 다 깨면 열려요")+'</span>';
-      if(unlocked)b.addEventListener("click",function(){clickSound();goStages(l);});
+        '<span class="lv-prog">'+done+" / 10 깼어요</span>";
+      b.addEventListener("click",function(){clickSound();goStages(l);});
       grid.appendChild(b);
     });
   }
@@ -1281,20 +1268,19 @@
     map.innerHTML=html;
     var nextFound=false;
     for(var i=0;i<STAGES_PER_LEVEL;i++)(function(i){
-      var count=stageStones(l,i),locked=!isStageUnlocked(l,i),cleared=isCleared(l,i);
-      var isNext=!locked&&!cleared&&!nextFound;if(isNext)nextFound=true;
+      var count=stageStones(l,i),cleared=isCleared(l,i);
+      var isNext=!cleared&&!nextFound;if(isNext)nextFound=true;
       var b=document.createElement("button");
-      b.className="stage-node"+(locked?" locked":"")+(isNext?" next":"")+(i===STAGES_PER_LEVEL-1?" final":"");
+      b.className="stage-node"+(isNext?" next":"")+(i===STAGES_PER_LEVEL-1?" final":"");
       b.style.left=NODE_POS[i][0]+"%";b.style.top=NODE_POS[i][1]+"%";
       var col=i%2===0?["#45454f","#0c0c10","rgba(253,243,218,.5)"]
                       :["#fffdf6","#c9bda0","rgba(253,243,218,.65)"];
       b.style.setProperty("--c1",col[0]);b.style.setProperty("--c2",col[1]);b.style.setProperty("--glow",col[2]);
       if(i%2===1)b.classList.add("white-stone");
-      b.disabled=locked;
-      b.setAttribute("aria-label","레벨 "+(l+1)+" 스테이지 "+(i+1)+", 돌 "+count+"개"+(locked?", 잠김":cleared?", 깼어요":""));
-      b.innerHTML='<span class="orb">'+(locked?LOCK_SVG:(i===STAGES_PER_LEVEL-1?"★":(i+1)))+
+      b.setAttribute("aria-label","레벨 "+(l+1)+" 스테이지 "+(i+1)+", 돌 "+count+"개"+(cleared?", 깼어요":""));
+      b.innerHTML='<span class="orb">'+(i===STAGES_PER_LEVEL-1?"★":(i+1))+
         (cleared?'<span class="badge">✓</span>':"")+'</span><span class="cnt">돌 '+count+'개</span>';
-      if(!locked)b.addEventListener("click",function(){clickSound();askFirst(l,i,"stages");});
+      b.addEventListener("click",function(){clickSound();askFirst(l,i,"stages");});
       map.appendChild(b);
     })(i);
   }
@@ -1828,7 +1814,6 @@
     var playerWon=loser==="cpu",gain=0;
     var isLastStage=stageIdx+1>=STAGES_PER_LEVEL;
     var isLastLevel=levelIdx+1>=LEVELS.length;
-    var nextLevelWasLocked=isLastStage&&!isLastLevel&&!isLevelUnlocked(levelIdx+1);
     if(playerWon){
       save.wins++;
       var key=stageKey(levelIdx,stageIdx);
@@ -1867,8 +1852,7 @@
       ?(isLastStage&&isLastLevel
         ?winWhy+"<br><b>모든 레벨을 다 깼어요. 대단해요!</b>"
         :isLastStage
-        ?winWhy+"<br>레벨 "+(levelIdx+1)+"을(를) 다 깼어요!"+
-          (nextLevelWasLocked?"<br><b>레벨 "+(levelIdx+2)+"이(가) 열렸어요!</b>":"")
+        ?winWhy+"<br>레벨 "+(levelIdx+1)+"을(를) 다 깼어요!"
         :winWhy+"<br>레벨 "+(levelIdx+1)+" 스테이지 "+(stageIdx+1)+"을(를) 깼어요!")
       :(reason==="noMoves"
         ?"내 차례인데 쓸 수 있는 숫자가 없어 패배를 인정했어요.<br>작은 숫자를 아껴 두는 게 비밀이에요.<br>1~6은 한 번씩만 써요."
