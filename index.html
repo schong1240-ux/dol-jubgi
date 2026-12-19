@@ -1457,6 +1457,11 @@
      1~6을 한 번씩 따로 쓰므로 사용 기록도 따로 둔다. 내가 2를 써도
      컴퓨터는 2를 쓸 수 있고, 컴퓨터가 6을 써도 나는 6을 쓸 수 있다. */
   var usedBy={player:{},cpu:{}};
+  /* 컴퓨터가 한 판에서 필승수를 놓친 횟수. 초반 레벨은 두 번까지,
+     그 위 레벨은 한 번까지만 놓치고 그 뒤로는 계산대로 둔다.
+     매 수마다 독립적으로 실수하면 긴 판에서 계속 던지게 되므로,
+     실수는 판마다 횟수를 제한해 한 번의 빈틈만 준다. */
+  var cpuSlips=0;
   /* 버튼의 '사용 못 함' 판정에 쓰는 남은 돌 수. 돌을 줍는 연출 중에는
      돌이 하나씩 줄어들어도 버튼 표시를 바꾸지 않고, 차례가 넘어갈 때만
      새로 판정한다. 그래야 숫자를 고른 순간 그 숫자만 '사용함'으로 바뀌고
@@ -1637,7 +1642,7 @@
   function startGame(l,si,first){
     clearTimeout(cpuTimer);clearTimeout(cpuPickTimer);
     levelIdx=l;stageIdx=si;currentLevel=l;firstPlayer=first;turn=first;busy=false;hideResultBanner();
-    remaining=stageStones(l,si);picked={player:0,cpu:0};usedBy={player:{},cpu:{}};
+    remaining=stageStones(l,si);picked={player:0,cpu:0};usedBy={player:{},cpu:{}};cpuSlips=0;
     $("resultOverlay").classList.remove("open");
     $("firstOverlay").classList.remove("open");
     clearCharActs();
@@ -1898,12 +1903,37 @@
       }
     });
   }
-  /* 컴퓨터의 수: 상대에게 1, 1+(최대+1), 1+2(최대+1)…개를 남기는 게 최선.
-     레벨·스테이지 초반에는 자주 실수하고 뒤로 갈수록 똑똑해진다. */
+  /* ===== 컴퓨터의 수 계산 =====
+     마지막 1개를 줍는 쪽이 지므로, 상대에게 1개를 남기는 수가 즉시 승리다.
+     1) 필승수를 먼저 계산한다. 레벨 1~5는 상대에게 1, 1+(최대+1),
+        1+2(최대+1)…개를 남기는 수가 필승수이고, 레벨 6은 두 사람의
+        사용 기록을 따로 넣어 끝까지 계산한다(onceWin).
+     2) 1개만 남길 수 있으면 레벨과 상관없이 반드시 그 수를 둔다.
+        종반(남은 돌이 두 바퀴 이하)에서는 계산 정확도를 더 올리고,
+        한 판에서 필승수를 놓치는 횟수도 제한한다(cpuSlips). 그래서
+        빈틈을 한 번 놓치면 그 뒤로는 컴퓨터가 계산대로 마무리한다.
+     3) 필승수가 없는 자리(지는 자리)나 실수하는 수에서는 아무거나
+        두지 않는다. 상대가 최선의 응수를 찾을 확률을 65%로 보고
+        끝까지 계산한 회복 가능성 점수(normalScore·onceScore)가 가장
+        높은 수를 골라, 상대에게 즉시 승리를 내주지 않고 버틴다.
+     레벨과 스테이지가 오를수록 필승수를 둘 확률이 높아진다. */
   function cpuSmartProb(){
-    /* 레벨 6은 초반 스테이지에서 자주 실수하고 뒤로 갈수록 계산이 정확해진다 */
-    if(isOnceLevel())return Math.min(0.95,0.3+stageIdx*0.075);
-    return Math.min(0.96,0.04+levelIdx*0.16+stageIdx*0.045);
+    /* 레벨 6이 가장 정확하다: 스테이지 1의 85%에서 10의 99%까지 */
+    if(isOnceLevel())return Math.min(0.99,0.85+stageIdx*0.017);
+    /* 레벨 1 스테이지 1은 52%, 레벨 5 스테이지 10은 99% */
+    return Math.min(0.99,0.52+levelIdx*0.075+stageIdx*0.02);
+  }
+  function cpuSlipBudget(){return levelIdx<=1?2:1;}
+  function cpuEffectiveSmartProb(){
+    if(cpuSlips>=cpuSlipBudget())return 1; /* 실수는 판마다 횟수 제한 */
+    var p=cpuSmartProb();
+    if(isOnceLevel()){
+      if(remaining<=9)p=Math.max(p,0.95); /* 종반에는 거의 놓치지 않는다 */
+    }else if(remaining<=2*(LEVELS[levelIdx].maxTake+1)+1){
+      /* 상대에게 1+(최대+1)개를 남기는 마무리 두 바퀴 구간 */
+      p=Math.max(p,Math.min(0.98,0.82+levelIdx*0.04));
+    }
+    return p;
   }
   /* 레벨 6 컴퓨터 계산: 남은 돌과 두 사람의 사용 기록을 따로 따져
      지금 차례인 쪽이 이기는 자리인지 끝까지 계산한다.
@@ -1921,39 +1951,89 @@
     cache[key]=result;
     return result;
   }
-  function cpuChooseOnce(){
-    /* 컴퓨터 차례 계산은 컴퓨터 자기 사용 기록만 기준으로 한다 */
-    var legal=legalTakes("cpu");
-    if(!legal.length)return 0;
-    var cpuMask=usedMask("cpu"),playerMask=usedMask("player");
-    var cache={};
-    var optimal=legal.filter(function(n){
-      return !onceWin(remaining-n,playerMask,cpuMask|(1<<(n-1)),cache);});
-    var smart=Math.random()<cpuSmartProb();
-    var pool;
-    if(smart&&optimal.length)pool=optimal;
-    else if(!smart){
-      var mistakes=legal.filter(function(n){return optimal.indexOf(n)<0;});
-      pool=mistakes.length?mistakes:legal;
-    }else pool=legal; /* 이기는 수가 없는 자리에서는 아무거나 둔다 */
-    return pool[Math.floor(Math.random()*pool.length)];
+  /* 회복 가능성 점수: 이 자리에서 컴퓨터가 이길 확률의 추정치.
+     컴퓨터는 그 뒤로 계산대로 두고, 상대는 최선의 응수를 65% 확률로
+     찾고 나머지는 아무 수나 둔다고 본다. 지는 자리에서는 이 점수가
+     가장 높은 수로 버티고, 실수할 때도 가장 덜 치명적인 수를 둔다. */
+  var CPU_PLAYER_SKILL=0.65;
+  function normalScore(r,turn,cache){
+    var key=r+"|"+turn;
+    if(key in cache)return cache[key];
+    var result;
+    if(r<=1)result=turn==="player"?1:0; /* 1개 남은 차례가 진다 */
+    else{
+      var max=Math.min(LEVELS[levelIdx].maxTake,r-1),vals=[];
+      for(var n=1;n<=max;n++)
+        vals.push(normalScore(r-n,turn==="cpu"?"player":"cpu",cache));
+      if(turn==="cpu")result=Math.max.apply(null,vals);
+      else{
+        var sum=0;vals.forEach(function(v){sum+=v;});
+        result=CPU_PLAYER_SKILL*Math.min.apply(null,vals)
+          +(1-CPU_PLAYER_SKILL)*sum/vals.length;
+      }
+    }
+    cache[key]=result;
+    return result;
+  }
+  function onceScore(r,cpuMask,playerMask,turn,cache){
+    var key=r+"|"+cpuMask+"|"+playerMask+"|"+turn;
+    if(key in cache)return cache[key];
+    var result;
+    if(r<=1)result=turn==="player"?1:0; /* 1개 남은 차례가 진다 */
+    else{
+      var mask=turn==="cpu"?cpuMask:playerMask,vals=[];
+      for(var n=1;n<=6;n++){
+        if(mask&(1<<(n-1))||n>=r)continue; /* 자기 기록에서 쓴 숫자만 제외 */
+        vals.push(turn==="cpu"
+          ?onceScore(r-n,cpuMask|(1<<(n-1)),playerMask,"player",cache)
+          :onceScore(r-n,cpuMask,playerMask|(1<<(n-1)),"cpu",cache));
+      }
+      if(!vals.length)result=turn==="player"?1:0; /* 쓸 숫자가 없으면 진다 */
+      else if(turn==="cpu")result=Math.max.apply(null,vals);
+      else{
+        var sum=0;vals.forEach(function(v){sum+=v;});
+        result=CPU_PLAYER_SKILL*Math.min.apply(null,vals)
+          +(1-CPU_PLAYER_SKILL)*sum/vals.length;
+      }
+    }
+    cache[key]=result;
+    return result;
+  }
+  /* 점수가 가장 높은 수들 중에서 골라, 같은 점수면 무작위로 바꿔 둔다 */
+  function pickBestScored(pool,scoreOf){
+    var best=-1,scored=pool.map(function(n){
+      var sc=scoreOf(n);if(sc>best)best=sc;return {n:n,sc:sc};});
+    var cand=scored.filter(function(x){return x.sc>=best-1e-9;});
+    return cand[Math.floor(Math.random()*cand.length)].n;
   }
   function cpuChoose(){
-    if(isOnceLevel())return cpuChooseOnce();
-    var maxTake=LEVELS[levelIdx].maxTake;
-    var max=Math.min(maxTake,remaining-1); /* 마지막 1개는 남겨야 한다 */
     if(remaining<=1)return 0; /* 마지막 1개는 줍지 않고 패배 인정으로 끝난다 */
-    var optimal=(remaining-1)%(maxTake+1);
-    var smart=Math.random()<cpuSmartProb();
-    if(smart&&optimal>=1&&optimal<=max)return optimal;
-    var options=[];
-    for(var n=1;n<=max;n++){
-      if(n===remaining)continue; /* 마지막 돌은 피한다 */
-      if(!smart&&n===optimal)continue; /* 실수할 때는 필승수를 피한다 */
-      options.push(n);
+    var legal=legalTakes("cpu");
+    if(!legal.length)return 0;
+    /* 1개만 남기면 바로 이기므로 어느 레벨에서도 놓치지 않는다 */
+    if(legal.indexOf(remaining-1)>=0)return remaining-1;
+    var winning,scoreOf;
+    if(isOnceLevel()){
+      var cpuMask=usedMask("cpu"),playerMask=usedMask("player");
+      var winCache={},scoreCache={};
+      winning=legal.filter(function(n){
+        return !onceWin(remaining-n,playerMask,cpuMask|(1<<(n-1)),winCache);});
+      scoreOf=function(n){
+        return onceScore(remaining-n,cpuMask|(1<<(n-1)),playerMask,"player",scoreCache);};
+    }else{
+      var maxTake=LEVELS[levelIdx].maxTake;
+      var optimal=(remaining-1)%(maxTake+1);
+      var normalCache={};
+      winning=optimal>=1?[optimal]:[];
+      scoreOf=function(n){return normalScore(remaining-n,"player",normalCache);};
     }
-    if(!options.length)options=[1];
-    return options[Math.floor(Math.random()*options.length)];
+    /* 필승수가 없는 자리: 상대에게 즉시 승리를 주지 않고 가장 잘 버틴다 */
+    if(!winning.length)return pickBestScored(legal,scoreOf);
+    if(Math.random()<cpuEffectiveSmartProb())return pickBestScored(winning,scoreOf);
+    var mistakes=legal.filter(function(n){return winning.indexOf(n)<0;});
+    if(!mistakes.length)return pickBestScored(winning,scoreOf);
+    cpuSlips++; /* 실수는 판마다 횟수 제한 안에서만, 그중 가장 덜 치명적인 수로 */
+    return pickBestScored(mistakes,scoreOf);
   }
   function scheduleCpu(){
     clearTimeout(cpuTimer);
