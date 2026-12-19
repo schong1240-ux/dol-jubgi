@@ -163,23 +163,10 @@
     text-shadow:0 1px 3px rgba(8,6,18,.9),0 0 14px rgba(242,176,74,.4)}
   .pill-btn.icon-pill{min-width:46px;padding:7px 0;text-align:center;font-size:18px;font-weight:900}
   .stage-label small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;color:var(--cream-dim);font-weight:700}
-  .versus{display:flex;gap:10px;margin:8px 0 2px}
-  .fighter{flex:1;display:flex;align-items:center;gap:9px;padding:5px 12px 3px;border-radius:20px;
-    background:var(--hanji);border:2.5px solid var(--hanji-line);
-    box-shadow:0 6px 14px rgba(10,8,20,.42);
-    transition:border-color .25s,background .25s,box-shadow .25s}
-  .fighter.cpu{flex-direction:row-reverse;text-align:right}
-  .fighter.turn{border-color:var(--amber);background:rgba(255,243,208,.97);
-    box-shadow:0 0 0 3px rgba(242,176,74,.45),0 0 22px rgba(242,176,74,.45),0 6px 14px rgba(10,8,20,.42)}
-  .fighter .who{font-family:"Jua",sans-serif;font-size:16.5px;line-height:1.15;color:#5a3c14;white-space:nowrap}
-  .fighter .basket{font-size:12px;color:var(--ink-dim);font-weight:700}
-  .fighter .basket b{color:#b45f06;font-size:15px}
-
   /* 캐릭터 (한복 3D 이미지, 포즈 교체 + 모션) */
   .char-wrap{position:relative;flex:0 0 auto;width:56px;height:84px;display:grid;place-items:end center}
   .char-wrap img{height:100%;width:auto;max-width:100%;object-fit:contain;pointer-events:none;
     filter:drop-shadow(0 6px 6px rgba(10,8,24,.45))}
-  .fighter.turn .char-wrap img{animation:char-bob .65s ease-in-out infinite alternate}
   @keyframes char-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
   .char-wrap .held-stone{position:absolute;left:50%;bottom:16%;width:24px;height:24px;margin-left:-12px;opacity:0;z-index:2;
     border-radius:50%;
@@ -190,30 +177,113 @@
     background:radial-gradient(ellipse 55% 40% at 32% 22%,rgba(255,255,255,.95),transparent 70%),
       linear-gradient(155deg,#fff,#e9e2d2 58%,#b3a98f);
     box-shadow:inset -4px -5px 7px rgba(120,100,60,.45),0 4px 6px rgba(10,8,24,.4)}
-  .char-wrap.act-pick img{animation:pick-bend .92s ease-in-out}
-  .char-wrap.char-cpu.act-pick img{animation:pick-bend-cpu .92s ease-in-out}
-  .char-wrap.act-pick .held-stone{animation:held-show .92s ease-in-out}
-  @keyframes pick-bend{0%,100%{transform:rotate(0) translateY(0)}34%{transform:rotate(9deg) translateY(7px)}62%{transform:rotate(-3deg) translateY(-5px)}}
-  @keyframes pick-bend-cpu{0%,100%{transform:rotate(0) translateY(0)}34%{transform:rotate(-9deg) translateY(7px)}62%{transform:rotate(3deg) translateY(-5px)}}
-  @keyframes held-show{0%,30%{opacity:0;transform:translateY(10px) scale(.5)}46%,74%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-12px) scale(.8)}}
-  .char-wrap.act-win img{animation:win-jump .48s ease-in-out infinite alternate}
+  /* 줍기: 판 쪽으로 몸을 기울여 손을 뻗고, 돌을 가져온 뒤 제자리로 */
+  .seat .char-wrap.act-pick img,.char-wrap.act-pick img{animation:pick-lean-player 1.3s ease-in-out}
+  .seat .char-wrap.char-cpu.act-pick img,.char-wrap.char-cpu.act-pick img{animation:pick-lean-cpu 1.3s ease-in-out}
+  .char-wrap.act-pick .held-stone{animation:held-show 1.3s ease-in-out}
+  @keyframes pick-lean-player{0%,100%{transform:rotate(0) translateY(0) scale(1)}
+    30%,58%{transform:rotate(-6deg) translateY(-13px) scale(1.05)}
+    78%{transform:rotate(3deg) translateY(2px) scale(1.01)}}
+  @keyframes pick-lean-cpu{0%,100%{transform:rotate(0) translateY(0) scale(1)}
+    30%,58%{transform:rotate(6deg) translateY(13px) scale(1.05)}
+    78%{transform:rotate(-3deg) translateY(-2px) scale(1.01)}}
+  @keyframes held-show{0%,42%{opacity:0;transform:translateY(10px) scale(.5)}58%,80%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-12px) scale(.8)}}
+  .seat .char-wrap.act-win img,.char-wrap.act-win img{animation:win-jump .48s ease-in-out infinite alternate}
   @keyframes win-jump{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(4deg)}}
-  .char-wrap.act-lose img{animation:lose-droop 1.1s ease-in-out infinite alternate}
+  .seat .char-wrap.act-lose img,.char-wrap.act-lose img{animation:lose-droop 1.1s ease-in-out infinite alternate}
   @keyframes lose-droop{from{transform:translateY(3px) rotate(-2.5deg)}to{transform:translateY(6px) rotate(2.5deg)}}
-  .char-wrap.act-think img{animation:think-tilt .55s ease-in-out infinite alternate}
+  .seat .char-wrap.act-think img,.char-wrap.act-think img{animation:think-tilt .55s ease-in-out infinite alternate}
   @keyframes think-tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 
-  .field-wrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
-  .remaining{text-align:center;margin-bottom:0}
-  .remaining .n{font-family:"Jua",sans-serif;font-size:clamp(36px,10vw,44px);line-height:1;color:var(--cream);
-    text-shadow:0 2px 0 rgba(90,50,10,.85),0 0 24px rgba(242,176,74,.6),0 6px 16px rgba(8,6,18,.7)}
-  .remaining .k{font-size:12px;color:var(--cream-dim);letter-spacing:3px;font-weight:900;
-    text-shadow:0 1px 3px rgba(8,6,18,.9)}
+  /* ===== 대결 장면: 컴퓨터는 판 위쪽, 나는 판 아래쪽에 마주 앉는다 ===== */
+  .arena{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;
+    justify-content:center;align-items:center}
+  .seat{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:16px;
+    width:100%;padding:0 6px}
+  .seat-cpu{z-index:1;margin-bottom:-14px}
+  .seat-cpu .seat-info,.seat-cpu .bowl-wrap{align-self:center;transform:translateY(-10px);z-index:4}
+  .seat-player{z-index:3;margin-top:-16px}
+  /* 방석 */
+  .seat::before{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
+    width:190px;height:34px;border-radius:50%;
+    background:repeating-radial-gradient(ellipse at center,#d9b878 0 5px,#c49a52 5px 10px);
+    border:2px solid rgba(122,79,28,.65);
+    box-shadow:0 8px 16px rgba(8,6,18,.5),inset 0 2px 5px rgba(255,246,218,.6);
+    transition:box-shadow .25s}
+  .seat.turn::before{box-shadow:0 0 0 3px rgba(242,176,74,.75),0 0 30px rgba(242,176,74,.75),0 8px 16px rgba(8,6,18,.5)}
+  .seat .char-wrap{width:82px;height:120px;z-index:2}
+  .seat-player .char-wrap{width:84px;height:122px}
+  .seat.turn .char-wrap img{animation:char-bob .65s ease-in-out infinite alternate}
+  .seat-info{position:relative;z-index:2;min-width:104px;text-align:center;padding:7px 10px 6px;border-radius:16px;
+    background:var(--hanji);border:2.5px solid var(--hanji-line);
+    box-shadow:0 6px 14px rgba(10,8,20,.42);transition:border-color .25s,background .25s,box-shadow .25s}
+  .seat.turn .seat-info{border-color:var(--amber);background:rgba(255,243,208,.97);
+    box-shadow:0 0 0 3px rgba(242,176,74,.45),0 0 22px rgba(242,176,74,.5),0 6px 14px rgba(10,8,20,.42)}
+  .seat-info .who{font-family:"Jua",sans-serif;font-size:17px;line-height:1.15;color:#5a3c14;white-space:nowrap}
+  .seat-info .sub{font-size:11.5px;color:var(--ink-dim);font-weight:700;margin-top:1px;white-space:nowrap}
+  .turn-tag{display:none;margin-top:4px;padding:1px 9px;border-radius:999px;
+    background:linear-gradient(180deg,#eda83e,#c95f10);color:#fff8e8;
+    font-size:11.5px;font-weight:900;white-space:nowrap}
+  .seat.turn .turn-tag{display:inline-block;animation:turn-tag-pulse .6s ease-in-out infinite alternate}
+  @keyframes turn-tag-pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  /* 바둑통: 주운 돌이 날아와 담기는 곳 */
+  .bowl-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bowl{position:relative;width:66px;height:50px}
+  .bowl .bowl-body{position:absolute;left:0;right:0;bottom:0;height:36px;
+    border-radius:6px 6px 30px 30px/6px 6px 34px 34px;
+    background:repeating-linear-gradient(92deg,rgba(120,72,26,.22) 0 3px,transparent 3px 9px),
+      linear-gradient(180deg,#b57e3e,#8a5a24 55%,#5d3a12);
+    border:2px solid #4a2c0e;box-shadow:0 7px 12px rgba(8,6,18,.5),inset 0 2px 0 rgba(255,236,190,.55)}
+  .bowl .bowl-rim{position:absolute;left:1px;right:1px;top:4px;height:21px;border-radius:50%;
+    background:radial-gradient(ellipse at center,#3a2410 0%,#54350f 62%,#7c4f1c 100%);
+    border:2px solid #4a2c0e;box-shadow:inset 0 4px 7px rgba(0,0,0,.65)}
+  .bowl .mini{position:absolute;width:17px;height:17px;border-radius:50%;z-index:2}
+  .bowl .mini.m1{left:11px;top:6px}.bowl .mini.m2{left:25px;top:3px}.bowl .mini.m3{left:39px;top:7px}
+  .bowl-black .mini{background:radial-gradient(circle at 32% 24%,#8a8a96,#1d1d24 55%,#000);
+    box-shadow:inset -2px -3px 4px rgba(0,0,0,.7),0 2px 3px rgba(0,0,0,.5)}
+  .bowl-white .mini{background:radial-gradient(circle at 32% 24%,#fff,#ece4d0 55%,#b3a98f);
+    box-shadow:inset -2px -3px 4px rgba(122,100,58,.5),0 2px 3px rgba(0,0,0,.4)}
+  .bowl-count{position:absolute;top:-9px;right:-9px;z-index:3;min-width:27px;height:27px;padding:0 5px;
+    border-radius:999px;display:grid;place-items:center;
+    font-family:"Jua",sans-serif;font-size:16px;color:#fff8e8;
+    background:linear-gradient(180deg,#d96a5a,#b03a2a);border:2px solid #fdf3da;
+    box-shadow:0 4px 9px rgba(8,6,18,.5)}
+  .bowl-label{font-size:11px;font-weight:900;color:var(--cream);white-space:nowrap;
+    text-shadow:0 1px 3px rgba(8,6,18,.95)}
+  .bowl.pop{animation:bowl-pop .38s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes bowl-pop{0%{transform:scale(1)}40%{transform:scale(1.16) rotate(-3deg)}100%{transform:scale(1)}}
+  /* 손 뻗기: 차례인 사람의 소매와 손이 판 위 돌까지 뻗는다 (JS가 방향·길이 지정) */
+  .reach{position:absolute;left:0;top:0;width:0;height:27px;z-index:9;pointer-events:none;
+    transform-origin:0 50%;opacity:0;filter:drop-shadow(0 5px 6px rgba(8,6,18,.4))}
+  .reach .sleeve{position:absolute;left:0;right:15px;top:2px;bottom:2px;
+    clip-path:polygon(0 4%,100% 26%,100% 74%,0 96%);
+    border-radius:12px}
+  .reach.from-player .sleeve{background:linear-gradient(90deg,#22335a 0%,#2e4468 72%,#fdf3da 72%,#fdf3da 86%,#2e4468 86%)}
+  .reach.from-cpu .sleeve{background:linear-gradient(90deg,#2f6da8 0%,#4a90c4 72%,#fdf3da 72%,#fdf3da 86%,#4a90c4 86%)}
+  .reach .hand{position:absolute;right:0;top:50%;width:32px;height:28px;margin-top:-14px;
+    border-radius:46% 54% 52% 48%/58% 58% 42% 42%;
+    background:radial-gradient(circle at 36% 30%,#ffe3c8,#f4bd92 62%,#dd9a68);
+    box-shadow:inset -4px -5px 8px rgba(160,95,50,.45),0 5px 9px rgba(8,6,18,.45)}
+  .reach .hand::before,.reach .hand::after{content:"";position:absolute;right:-3px;width:15px;height:9px;
+    border-radius:999px;background:linear-gradient(180deg,#f8cba4,#e5a878);
+    box-shadow:inset -2px -2px 4px rgba(160,95,50,.4)}
+  .reach .hand::before{top:3px;transform:rotate(24deg)}
+  .reach .hand::after{bottom:3px;transform:rotate(-24deg)}
+  .reach.grab .hand{animation:hand-grab .3s ease-in-out}
+  @keyframes hand-grab{0%{transform:scale(1)}45%{transform:scale(.82) rotate(-7deg)}100%{transform:scale(1.06)}}
+  .board-zone{position:relative;z-index:2;display:flex;justify-content:center;width:100%}
+  .remaining-pill{position:absolute;z-index:8;right:6px;top:-13px;display:flex;align-items:center;gap:7px;
+    padding:5px 13px 5px 11px;border-radius:999px;
+    background:var(--hanji);border:2.5px solid var(--hanji-line);
+    box-shadow:0 6px 14px rgba(10,8,20,.45)}
+  .remaining-pill .k{font-size:12px;font-weight:900;color:var(--ink-dim);letter-spacing:1px}
+  .remaining-pill .n{font-family:"Jua",sans-serif;font-size:24px;line-height:1;color:#b45f06}
+
   /* 바둑판: 가로 9줄 × 세로 9줄 정사각형, 화점 5곳, 돌은 교차점 위에.
      모서리가 둥근 나무 판에 옆면 두께와 그림자를 줬다.
      너비는 화면 너비와 남은 높이 중 작은 쪽에 맞춰 한 화면에 잘리지 않게 한다. */
-  .ground{position:relative;margin:6px auto 13px;aspect-ratio:1/1;
-    width:min(100%,max(170px,calc(100dvh - 413px)));border-radius:20px;
+  .ground{position:relative;margin:4px auto 6px;aspect-ratio:1/1;
+    width:min(94%,max(200px,calc(100dvh - 472px)));border-radius:20px;
     container-type:size;
     background:
       radial-gradient(120% 90% at 50% 0%,rgba(255,246,214,.5),transparent 55%),
@@ -250,8 +320,7 @@
   .stone::before{content:"";position:absolute;left:15%;top:9%;width:42%;height:28%;border-radius:50%;
     background:radial-gradient(ellipse at center,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);
     transform:rotate(-18deg)}
-  .stone.taking{transition:transform .68s cubic-bezier(.25,-0.05,.35,1),opacity .68s;z-index:6;
-    transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,-130px))) scale(.18) rotate(560deg);opacity:.15}
+  .stone.taking{z-index:7;pointer-events:none}
   .stone.highlight{animation:stone-pulse .42s ease-in-out infinite alternate;
     filter:drop-shadow(0 0 4px #fff3c4) drop-shadow(0 0 14px #f2b04a)}
   @keyframes stone-pulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.22)}}
@@ -394,7 +463,10 @@
     text-shadow:0 1px 4px rgba(8,6,18,.95);animation:rise-in .7s ease both 1.3s}
 
   @media (max-height:680px){
-    .ground{width:min(100%,max(170px,calc(100dvh - 378px)))}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
+    .ground{width:min(94%,max(190px,calc(100dvh - 408px)))}.take-btn{min-height:68px}.char-wrap{width:48px;height:72px}
+    .seat .char-wrap{width:62px;height:90px}.seat-player .char-wrap{width:66px;height:96px}
+    .seat{gap:10px}.seat-info{min-width:92px;padding:5px 8px}.seat-info .who{font-size:15px}
+    .bowl{width:54px;height:42px}.seat::before{width:150px;height:27px}
     .rule-card{font-size:12.5px;padding:8px 13px}
     .message{min-height:40px;font-size:15px}.intro-stage{height:196px}
     .intro-ground{width:min(142px,47vw);bottom:8px}
@@ -408,8 +480,7 @@
   }
   @media (max-height:580px){.rule-card .warn-line{display:none}.tip{display:none}.intro-how{display:none}}
   @media (prefers-reduced-motion:reduce){
-    .fighter.turn .char-wrap img,.stage-node.next .orb,.start-btn,.firefly{animation:none}
-    .stone.taking{transition-duration:.15s}
+    .seat.turn .char-wrap img,.stage-node.next .orb,.start-btn,.firefly{animation:none}
   }
 </style>
 </head>
@@ -512,20 +583,47 @@
       <button class="icon-btn" id="soundBtnGame" aria-label="소리 켜기/끄기" style="width:42px;height:42px"></button>
     </div>
 
-    <div class="versus">
-      <div class="fighter" id="fighterPlayer">
-        <span class="char-wrap" id="charPlayer"></span>
-        <div><div class="who">나 (흑돌)</div><div class="basket">주운 돌 <b id="basketPlayer">0</b>개</div></div>
-      </div>
-      <div class="fighter cpu" id="fighterCpu">
+    <!-- 마주 앉은 대결 장면: 컴퓨터(위) · 바둑판 · 나(아래) -->
+    <div class="arena" id="arena">
+      <div class="seat seat-cpu" id="fighterCpu">
+        <div class="seat-info">
+          <div class="who">컴퓨터</div>
+          <div class="sub">백돌</div>
+          <span class="turn-tag">컴퓨터 차례</span>
+        </div>
         <span class="char-wrap" id="charCpu"></span>
-        <div><div class="who">컴퓨터 (백돌)</div><div class="basket">주운 돌 <b id="basketCpu">0</b>개</div></div>
+        <div class="bowl-wrap">
+          <div class="bowl bowl-white" id="bowlCpu" aria-label="컴퓨터가 주운 돌 통">
+            <span class="bowl-rim"></span><span class="mini m1"></span><span class="mini m2"></span><span class="mini m3"></span>
+            <span class="bowl-body"></span><span class="bowl-count" id="basketCpu">0</span>
+          </div>
+          <div class="bowl-label">주운 돌</div>
+        </div>
       </div>
-    </div>
 
-    <div class="field-wrap">
-      <div class="remaining"><div class="n" id="remainNum">4</div><div class="k">남은 돌</div></div>
-      <div class="ground" id="ground" role="img" aria-label="가로 아홉 줄 세로 아홉 줄 바둑판"><svg class="board-grid" id="boardGrid" viewBox="0 0 800 800" aria-hidden="true"></svg><div class="stones" id="stones"></div></div>
+      <div class="board-zone">
+        <div class="remaining-pill"><span class="k">남은 돌</span><span class="n" id="remainNum">4</span></div>
+        <div class="ground" id="ground" role="img" aria-label="가로 아홉 줄 세로 아홉 줄 바둑판"><svg class="board-grid" id="boardGrid" viewBox="0 0 800 800" aria-hidden="true"></svg><div class="stones" id="stones"></div></div>
+      </div>
+
+      <div class="seat seat-player" id="fighterPlayer">
+        <div class="bowl-wrap">
+          <div class="bowl bowl-black" id="bowlPlayer" aria-label="내가 주운 돌 통">
+            <span class="bowl-rim"></span><span class="mini m1"></span><span class="mini m2"></span><span class="mini m3"></span>
+            <span class="bowl-body"></span><span class="bowl-count" id="basketPlayer">0</span>
+          </div>
+          <div class="bowl-label">주운 돌</div>
+        </div>
+        <span class="char-wrap" id="charPlayer"></span>
+        <div class="seat-info">
+          <div class="who">나</div>
+          <div class="sub">흑돌</div>
+          <span class="turn-tag">내 차례</span>
+        </div>
+      </div>
+
+      <!-- 차례인 사람의 소매와 손 (JS가 돌 위치까지 뻗게 한다) -->
+      <div class="reach" id="reach" aria-hidden="true"><span class="sleeve"></span><span class="hand"></span></div>
     </div>
 
     <div class="message" id="message" aria-live="polite"></div>
@@ -1008,6 +1106,9 @@
   var actTimers={};
   function charEl(who){return who==="player"?$("charPlayer"):$("charCpu");}
   function clearCharActs(){
+    var reach=$("reach");
+    if(reach){reach.getAnimations().forEach(function(a){a.cancel();});
+      reach.style.opacity="0";reach.classList.remove("grab");}
     [$("charPlayer"),$("charCpu"),$("resultChar")].forEach(function(el){
       el.classList.remove("act-pick","act-win","act-lose","act-think");
       setPose(el,"normal");});
@@ -1124,22 +1225,72 @@
       (function(node){setTimeout(function(){node.remove();},650);})(s);
     }
   }
-  function doTake(who,n){
+  /* 판 위에 남은 돌 중에서 랜덤하게 골라 줍는다 (끝에서부터 순서대로 줍지 않음) */
+  function pickRandomStones(n){
+    var pool=Array.prototype.slice.call($("stones").children)
+      .filter(function(el){return !el.classList.contains("taking");});
+    for(var i=pool.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)),tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+    }
+    return pool.slice(0,Math.min(n,pool.length));
+  }
+  /* 차례인 사람이 손을 뻗어 판 위 돌을 집는 연출:
+     소매와 손이 캐릭터 어깨에서 돌 무리 가운데까지 뻗고, 집은 뒤 거둬들인다. */
+  function reachTo(who,targets){
+    var reach=$("reach"),arena=$("arena");
+    var ar=arena.getBoundingClientRect(),cr=charEl(who).getBoundingClientRect();
+    /* 어깨 위치: 판 쪽 손 (나는 오른손, 컴퓨터는 왼손) */
+    var ox=(who==="player"?cr.left+cr.width*.74:cr.left+cr.width*.26)-ar.left;
+    var oy=cr.top+cr.height*.56-ar.top;
+    var tx=0,ty=0;
+    targets.forEach(function(el){var r=el.getBoundingClientRect();
+      tx+=r.left+r.width/2;ty+=r.top+r.height/2;});
+    tx=tx/targets.length-ar.left;ty=ty/targets.length-ar.top;
+    var dx=tx-ox,dy=ty-oy,len=Math.max(Math.sqrt(dx*dx+dy*dy)-8,40);
+    var ang=Math.atan2(dy,dx)*180/Math.PI;
+    reach.className="reach "+(who==="player"?"from-player":"from-cpu");
+    reach.style.left=ox+"px";reach.style.top=(oy-13)+"px";
+    reach.style.transform="rotate("+ang.toFixed(1)+"deg)";
+    reach.getAnimations().forEach(function(a){a.cancel();});
+    reach.animate([
+      {width:"34px",opacity:0},
+      {width:"34px",opacity:1,offset:.12},
+      {width:len.toFixed(0)+"px",opacity:1,offset:.62},
+      {width:len.toFixed(0)+"px",opacity:1,offset:.78},
+      {width:"34px",opacity:0}
+    ],{duration:1180,easing:"cubic-bezier(.3,.75,.3,1)",fill:"forwards"});
+    setTimeout(function(){reach.classList.add("grab");},640);
+    setTimeout(function(){reach.classList.remove("grab");},980);
+  }
+  function bowlEl(who){return who==="player"?$("bowlPlayer"):$("bowlCpu");}
+  function bowlPop(who){
+    var b=bowlEl(who);
+    b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+    setTimeout(function(){b.classList.remove("pop");},420);
+  }
+  function doTake(who,n,presetTargets){
     busy=true;updateHud();
-    setCharAct(who,"act-pick",900);
-    setCharAct(who==="player"?"cpu":"player","act-think",900);
-    var stones=$("stones").children,targets=[];
-    for(var i=0;i<n;i++)targets.push(stones[stones.length-1-i]);
-    var dest=charEl(who).getBoundingClientRect();
-    var dx=dest.left+dest.width/2,dy=dest.top+dest.height/2;
+    setCharAct(who,"act-pick",1320);
+    var targets=(presetTargets&&presetTargets.length)?presetTargets:pickRandomStones(n);
+    /* 1) 손을 뻗어 랜덤 돌을 집는다 */
+    reachTo(who,targets);
+    /* 2) 집은 돌이 그 사람 쪽 바둑통으로 날아가 담긴다 */
+    var br=bowlEl(who).getBoundingClientRect();
+    var bx=br.left+br.width/2,by=br.top+br.height*.34;
     targets.forEach(function(el,i){
       var r=el.getBoundingClientRect();
-      el.style.setProperty("--tx",(dx-(r.left+r.width/2)).toFixed(0)+"px");
-      el.style.setProperty("--ty",(dy-(r.top+r.height/2)).toFixed(0)+"px");
+      var dx=bx-(r.left+r.width/2),dy=by-(r.top+r.height/2);
+      var mx=dx*.5,my=dy*.5-52; /* 살짝 솟아오르는 궤적 */
       setTimeout(function(){
         el.classList.remove("highlight");el.classList.add("taking");
         sparkles(el);popSound(i);
-      },i*120);
+        el.animate([
+          {transform:"translate(-50%,-50%) scale(1.08) rotate(0deg)",opacity:1},
+          {transform:"translate(calc(-50% + "+mx.toFixed(0)+"px),calc(-50% + "+my.toFixed(0)+"px)) scale(1.14) rotate(190deg)",opacity:1,offset:.46},
+          {transform:"translate(calc(-50% + "+dx.toFixed(0)+"px),calc(-50% + "+dy.toFixed(0)+"px)) scale(.3) rotate(400deg)",opacity:.92}
+        ],{duration:640,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"});
+        setTimeout(function(){bowlPop(who);},600);
+      },660+i*130);
     });
     setTimeout(function(){
       targets.forEach(function(el){el.remove();});
@@ -1155,7 +1306,7 @@
         setMessage(remaining===1?"아차, 돌이 1개만 남았어요!":
           "내 차례예요! 몇 개 주울까요?<span class='sub'>컴퓨터가 "+n+"개를 주웠어요</span>");
       }
-    },n*120+720);
+    },660+n*130+700);
   }
   /* 컴퓨터의 수: 상대에게 1, 1+(최대+1), 1+2(최대+1)…개를 남기는 게 최선.
      레벨·스테이지 초반에는 자주 실수하고 뒤로 갈수록 똑똑해진다. */
@@ -1180,10 +1331,10 @@
     clearTimeout(cpuTimer);
     cpuTimer=setTimeout(function(){
       if(turn!=="cpu"||remaining<=0)return;
-      var n=cpuChoose(),stones=$("stones").children;
-      for(var i=0;i<n;i++)stones[stones.length-1-i].classList.add("highlight");
+      var n=cpuChoose(),targets=pickRandomStones(n);
+      targets.forEach(function(el){el.classList.add("highlight");});
       setMessage("컴퓨터가 <b style='color:#ffc46a'>"+n+"개</b>를 주워요!");
-      setTimeout(function(){doTake("cpu",n);},560);
+      setTimeout(function(){doTake("cpu",n,targets);},560);
     },780);
   }
   $("takeRow").addEventListener("click",function(e){
